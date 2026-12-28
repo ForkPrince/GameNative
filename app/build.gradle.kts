@@ -1,3 +1,4 @@
+import com.android.build.api.dsl.DefaultConfig
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -20,12 +21,27 @@ val keystoreProperties: Properties? = if (keystorePropertiesFile.exists()) {
     }
 } else null
 
-// Add PostHog API key and host as build-time variables
-val posthogApiKey: String = project.findProperty("POSTHOG_API_KEY") as String? ?: System.getenv("POSTHOG_API_KEY") ?: ""
-val posthogHost: String = project.findProperty("POSTHOG_HOST") as String? ?: System.getenv("POSTHOG_HOST") ?: "https://us.i.posthog.com"
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties().apply {
+    if (localPropertiesFile.exists()) FileInputStream(localPropertiesFile).use { load(it) }
+}
 
-val metaAppId: String = project.findProperty("META_APP_ID") as String? ?: System.getenv("META_APP_ID") ?: ""
-val productSku: String = project.findProperty("PRODUCT_SKU") as String? ?: System.getenv("PRODUCT_SKU") ?: ""
+// Secrets are optional: -P property, env var, or local.properties, falling back to default.
+fun buildSecret(name: String, default: String = ""): String {
+    val value = project.providers.gradleProperty(name).orNull
+        ?: System.getenv(name)
+        ?: localProperties.getProperty(name)
+    return value?.takeIf { it.isNotBlank() } ?: default
+}
+
+// Always emit a valid Java string literal, even when a secret is unset.
+fun DefaultConfig.buildConfigString(name: String, value: String) {
+    val escaped = value.replace("\\", "\\\\").replace("\"", "\\\"")
+    buildConfigField("String", name, "\"$escaped\"")
+}
+
+val metaAppId: String = buildSecret("META_APP_ID")
+val productSku: String = buildSecret("PRODUCT_SKU")
 
 val baseVersionCode = 30
 
@@ -82,14 +98,12 @@ android {
         versionName = "1.4.3-prerelease"
 
         buildConfigField("boolean", "GOLD", "false")
-        fun secret(name: String) =
-            project.findProperty(name) as String? ?: System.getenv(name) ?: ""
 
-        buildConfigField("String", "POSTHOG_API_KEY", "\"${secret("POSTHOG_API_KEY")}\"")
-        buildConfigField("String", "POSTHOG_HOST",  "\"${secret("POSTHOG_HOST")}\"")
-        buildConfigField("String", "REVENUECAT_API_KEY", "\"${secret("REVENUECAT_API_KEY").ifEmpty { "goog_iCoffJTvTFYjqalcgCdtXDErPQa" }}\"")
-        buildConfigField("String", "STEAMGRIDDB_API_KEY", "\"${secret("STEAMGRIDDB_API_KEY")}\"")
-        buildConfigField("String", "CLOUD_PROJECT_NUMBER", "\"${secret("CLOUD_PROJECT_NUMBER")}\"")
+        buildConfigString("POSTHOG_API_KEY", buildSecret("POSTHOG_API_KEY"))
+        buildConfigString("POSTHOG_HOST", buildSecret("POSTHOG_HOST", "https://us.i.posthog.com"))
+        buildConfigString("REVENUECAT_API_KEY", buildSecret("REVENUECAT_API_KEY", "goog_iCoffJTvTFYjqalcgCdtXDErPQa"))
+        buildConfigString("STEAMGRIDDB_API_KEY", buildSecret("STEAMGRIDDB_API_KEY"))
+        buildConfigString("CLOUD_PROJECT_NUMBER", buildSecret("CLOUD_PROJECT_NUMBER"))
         val iconValue = "@mipmap/ic_launcher"
         val iconRoundValue = "@mipmap/ic_launcher_round"
         manifestPlaceholders.putAll(
