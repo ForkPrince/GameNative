@@ -1,0 +1,189 @@
+name: Build and Publish Android Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['master']
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Build APK and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          df -h /
+
+      - name: Checkout GameNative repo
+        uses: actions/checkout@v4
+
+      - name: Check out leveldb + snappy submodules
+        run: git submodule update --init --recursive iq80-leveldb/upstream snappy-java/upstream
+
+      - name: Add swap
+        run: |
+          sudo fallocate -l 8G /mnt/swapfile.ci
+          sudo chmod 600 /mnt/swapfile.ci
+          sudo mkswap /mnt/swapfile.ci
+          sudo swapon /mnt/swapfile.ci
+          free -m
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Keystore
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+          KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+        run: |
+          mkdir -p app/keystores
+          echo "$KEYSTORE" | base64 --decode > app/keystores/keystore
+          cat <<EOF > app/keystores/keystore.properties
+          storeFile=keystores/keystore
+          keyAlias=$KEYSTORE_KEY_ALIAS
+          storePassword=$KEYSTORE_STORE_PASSWORD
+          keyPassword=$KEYSTORE_KEY_PASSWORD
+          EOF
+
+      - name: Configure Production Keystore
+        env:
+          PROD_KEYSTORE: ${{ secrets.PROD_KEYSTORE }}
+          PROD_KEYSTORE_KEY_ALIAS: ${{ secrets.PROD_KEYSTORE_KEY_ALIAS }}
+          PROD_KEYSTORE_KEY_PASSWORD: ${{ secrets.PROD_KEYSTORE_KEY_PASSWORD }}
+          PROD_KEYSTORE_STORE_PASSWORD: ${{ secrets.PROD_KEYSTORE_STORE_PASSWORD }}
+        run: |
+          mkdir -p app/keystores
+          echo "$PROD_KEYSTORE" | base64 --decode > app/keystores/prod.keystore
+          cat <<EOF > app/keystores/prod-keystore.properties
+          keyAlias=$PROD_KEYSTORE_KEY_ALIAS
+          keyPassword=$PROD_KEYSTORE_KEY_PASSWORD
+          storePassword=$PROD_KEYSTORE_STORE_PASSWORD
+          EOF
+
+      - name: Inject credentials
+        run: |
+          cat <<'EOF' > local.properties
+          POSTHOG_API_KEY=${{ secrets.POSTHOG_API_KEY }}
+          POSTHOG_HOST=${{ secrets.POSTHOG_HOST }}
+          STEAMGRIDDB_API_KEY=${{ secrets.STEAMGRIDDB_API_KEY }}
+          CLOUD_PROJECT_NUMBER=${{ secrets.CLOUD_PROJECT_NUMBER }}
+          EOF
+
+      - name: Install Android SDK Build Tools
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$SDKMANAGER" --install "build-tools;34.0.0"
+
+      - name: Calculate version
+        id: version
+        run: |
+          base_version_code=$(sed -n 's/^val baseVersionCode[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n1)
+          version_name=$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n1)
+          if [ -z "$base_version_code" ] || [ -z "$version_name" ]; then
+            echo "Could not read versionCode/versionName from app/build.gradle.kts" >&2
+            exit 1
+          fi
+          # Unique and increasing for every workflow run
+          build_number=$((base_version_code + GITHUB_RUN_NUMBER))
+          short_sha=${GITHUB_SHA::7}
+          full_version="$version_name+$build_number.$short_sha"
+          {
+            echo "version_name=$version_name"
+            echo "build_number=$build_number"
+            echo "short_sha=$short_sha"
+            echo "version=$full_version"
+            echo "tag=build-$build_number-$short_sha"
+            echo "apk_file=gamenative-$full_version.apk"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build for Android
+        run: |
+          ./gradlew -Pkotlin.daemon.jvmargs=-Xmx4g \
+            -Pgamenative.versionCode=${{ steps.version.outputs.build_number }} \
+            :app:bundleLegacyRelease
+          mv app/build/outputs/bundle/legacyRelease/app-legacy-release.aab app-release.aab
+
+      - name: Stop Gradle daemons
+        run: ./gradlew --stop
+
+      - name: Extract universal APK from Bundle
+        run: |
+          java -Xmx3g -jar tools/bundletool-all-1.17.2.jar build-apks \
+            --bundle=app-release.aab \
+            --output=app-release.apks \
+            --mode=universal
+          unzip -o app-release.apks universal.apk
+
+      - name: Copy lineage file
+        run: |
+          mkdir -p app/keystores
+          cp prod-debug.lineage app/keystores/prod-debug.lineage
+
+      - name: Dual sign universal APK
+        env:
+          APK_FILE: ${{ steps.version.outputs.apk_file }}
+          DEBUG_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          DEBUG_KEY_PASS: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+          DEBUG_STORE_PASS: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          PROD_ALIAS: ${{ secrets.PROD_KEYSTORE_KEY_ALIAS }}
+          PROD_KEY_PASS: ${{ secrets.PROD_KEYSTORE_KEY_PASSWORD }}
+          PROD_STORE_PASS: ${{ secrets.PROD_KEYSTORE_STORE_PASSWORD }}
+        run: |
+          BUILD_TOOLS_DIR="${ANDROID_HOME}/build-tools/34.0.0"
+          if [ ! -d "$BUILD_TOOLS_DIR" ]; then
+            BUILD_TOOLS_DIR="${ANDROID_SDK_ROOT}/build-tools/34.0.0"
+          fi
+          "${BUILD_TOOLS_DIR}/apksigner" sign \
+            --lineage app/keystores/prod-debug.lineage \
+            --ks app/keystores/keystore \
+            --ks-key-alias "$DEBUG_ALIAS" \
+            --ks-pass pass:$DEBUG_STORE_PASS \
+            --key-pass pass:$DEBUG_KEY_PASS \
+            --next-signer --ks app/keystores/prod.keystore \
+            --ks-key-alias "$PROD_ALIAS" \
+            --ks-pass pass:$PROD_STORE_PASS \
+            --key-pass pass:$PROD_KEY_PASS \
+            --out "$APK_FILE" \
+            universal.apk
+
+      - name: Release
+        if: github.ref == 'refs/heads/master'
+        uses: Twint-Studio/automatic-release@main
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ steps.version.outputs.tag }}
+          title: GameNative ${{ steps.version.outputs.version }}
+          draft: false
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            ${{ steps.version.outputs.apk_file }}
+
+      - name: Upload APK as artifact
+        if: github.ref != 'refs/heads/master'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamenative-apk
+          path: ${{ steps.version.outputs.apk_file }}
+          if-no-files-found: error

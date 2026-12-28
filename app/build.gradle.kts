@@ -27,6 +27,11 @@ val posthogHost: String = project.findProperty("POSTHOG_HOST") as String? ?: Sys
 val metaAppId: String = project.findProperty("META_APP_ID") as String? ?: System.getenv("META_APP_ID") ?: ""
 val productSku: String = project.findProperty("PRODUCT_SKU") as String? ?: System.getenv("PRODUCT_SKU") ?: ""
 
+val baseVersionCode = 30
+
+// Allows CI to supply a unique, monotonically increasing versionCode per build (-Pgamenative.versionCode=N).
+val versionCodeOverride: Int? = providers.gradleProperty("gamenative.versionCode").orNull?.toIntOrNull()
+
 room {
     schemaDirectory("$projectDir/schemas")
 }
@@ -73,7 +78,7 @@ android {
         buildConfigField("boolean", "XR_BUILD", "false")
         buildConfigField("boolean", "MODERN_XR", "false")
 
-        versionCode = 30
+        versionCode = versionCodeOverride ?: baseVersionCode
         versionName = "1.4.3-prerelease"
 
         buildConfigField("boolean", "GOLD", "false")
