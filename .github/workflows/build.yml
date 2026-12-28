@@ -26,6 +26,10 @@ jobs:
       - name: Check out leveldb + snappy submodules
         run: git submodule update --init --recursive iq80-leveldb/upstream snappy-java/upstream
 
+      # The secrets-gradle-plugin requires local.properties to exist, even when empty.
+      - name: Create local.properties
+        run: touch local.properties
+
       - name: Add swap
         run: |
           sudo fallocate -l 8G /mnt/swapfile.ci
