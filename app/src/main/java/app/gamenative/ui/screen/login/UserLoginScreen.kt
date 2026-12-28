@@ -275,12 +275,6 @@ fun UserLoginScreen(
                 } else if (userLoginState.isQrFailed) {
                     viewModel.onQrRetry()
                 }
-            } else if (userLoginState.loginResult == LoginResult.Failed) {
-                if (userLoginState.lastTwoFactorMethod == "steam_guard") {
-                    viewModel.onCredentialLogin()
-                } else {
-                    viewModel.useGuardTotp()
-                }
             }
         }
     }
@@ -303,7 +297,6 @@ fun UserLoginScreen(
         onTwoFactorLogin = viewModel::submit,
         onQrRetry = viewModel::onQrRetry,
         onSetTwoFactor = viewModel::setTwoFactorCode,
-        onUseGuardTotp = viewModel::useGuardTotp,
         onRetryConnection = onRetryConnection,
         onContinueOffline = onContinueOffline,
         onLaunchGog = { gogOAuthLauncher.launch(Intent(context, GOGOAuthActivity::class.java)) },
@@ -327,7 +320,6 @@ private fun UserLoginScreenContent(
     onTwoFactorLogin: () -> Unit,
     onQrRetry: () -> Unit,
     onSetTwoFactor: (String) -> Unit,
-    onUseGuardTotp: () -> Unit,
     onRetryConnection: () -> Unit,
     onContinueOffline: () -> Unit,
     onLaunchGog: () -> Unit,
@@ -448,8 +440,16 @@ private fun UserLoginScreenContent(
                                             userLoginState.previousCodeIncorrect ->
                                                 stringResource(R.string.steam_2fa_incorrect)
 
+                                            userLoginState.loginResult == LoginResult.DeviceAuth &&
+                                                userLoginState.deviceConfirmationAvailable ->
+                                                stringResource(R.string.steam_2fa_device_or_confirmation)
+
                                             userLoginState.loginResult == LoginResult.DeviceAuth ->
                                                 stringResource(R.string.steam_2fa_device)
+
+                                            userLoginState.loginResult == LoginResult.DeviceConfirm &&
+                                                userLoginState.emailConfirmation ->
+                                                stringResource(R.string.steam_2fa_email_confirmation)
 
                                             userLoginState.loginResult == LoginResult.DeviceConfirm ->
                                                 stringResource(R.string.steam_2fa_confirmation)
@@ -463,7 +463,6 @@ private fun UserLoginScreenContent(
                                             else -> ""
                                         },
                                         onSetTwoFactor = onSetTwoFactor,
-                                        onUseGuardTotp = onUseGuardTotp,
                                         onLogin = onTwoFactorLogin,
                                     )
                                 } else {
@@ -1010,7 +1009,6 @@ private fun Preview_UserLoginScreen(
                 onTwoFactorLogin = { },
                 onQrRetry = { },
                 onSetTwoFactor = { },
-                onUseGuardTotp = { },
                 onShowLoginScreen = { },
                 onRetryConnection = { },
                 onContinueOffline = { },
@@ -1047,7 +1045,6 @@ private fun Preview_UserLoginScreen_Landscape(
                 onTwoFactorLogin = { },
                 onQrRetry = { },
                 onSetTwoFactor = { },
-                onUseGuardTotp = { },
                 onShowLoginScreen = { },
                 onRetryConnection = { },
                 onContinueOffline = { },

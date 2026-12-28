@@ -16,6 +16,8 @@ data class UserLoginState(
     val loginScreen: LoginScreen = LoginScreen.CREDENTIAL,
 
     val previousCodeIncorrect: Boolean = false,
+    val deviceConfirmationAvailable: Boolean = false,
+    val emailConfirmation: Boolean = false,
 
     val email: String? = null,
 

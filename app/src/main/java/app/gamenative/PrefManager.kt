@@ -1076,6 +1076,20 @@ object PrefManager {
             setPref(REFRESH_TOKEN_ENC, bytes)
         }
 
+    private val STEAM_GUARD_DATA_ENC = byteArrayPreferencesKey("steam_guard_data_enc")
+    var steamGuardData: String
+        get() {
+            val encryptedBytes = getPref(STEAM_GUARD_DATA_ENC, ByteArray(0))
+            return if (encryptedBytes.isEmpty()) {
+                ""
+            } else {
+                String(Crypto.decrypt(encryptedBytes))
+            }
+        }
+        set(value) {
+            setPref(STEAM_GUARD_DATA_ENC, Crypto.encrypt(value.toByteArray()))
+        }
+
     // Signed-in checks run during composition, and reading the token itself is a Keystore call.
     val hasRefreshToken: Boolean
         get() = getPref(REFRESH_TOKEN_ENC, ByteArray(0)).isNotEmpty()

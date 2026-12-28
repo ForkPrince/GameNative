@@ -13,6 +13,16 @@
     <string name="steam_2fa_device">Please enter your 2-factor auth code from your authenticator app.</string>
     <string name="steam_2fa_email">Please enter the auth code sent to the email at %s</string>
     <string name="steam_2fa_use_guard_totp">Or use 2-factor auth code</string>
+    <string name="steam_2fa_device_or_confirmation">Enter your Steam Guard code, or approve the sign-in in the Steam Mobile App.</string>
+    <string name="steam_2fa_email_confirmation">Approve the sign-in using the confirmation email Steam sent you.</string>
+    <string name="steam_login_invalid_credentials">Steam rejected the account name or password. Use your Steam account name (not your display name or email) and check the password, then try again.</string>
+    <string name="steam_login_incorrect_code">That Steam Guard code was not accepted. Enter the current code and try again.</string>
+    <string name="steam_login_guard_required">Steam Guard verification is required for this account. Sign in again and complete the Steam Guard step.</string>
+    <string name="steam_login_rate_limited">Too many sign-in attempts. Wait a few minutes before trying again.</string>
+    <string name="steam_login_expired">This sign-in attempt expired. Sign in again.</string>
+    <string name="steam_login_account_restricted">Steam refused this sign-in for this account. Check the account in the Steam app or on the Steam website.</string>
+    <string name="steam_login_network_error">Could not reach Steam. Check the connection and try again.</string>
+    <string name="steam_login_unknown_error">Steam sign-in failed.</string>
     <string name="steam_install_space_prompt">The app being installed has the following space requirements. Would you like to proceed?\n\n\tDownload Size: %1$s\n\tSize on Disk: %2$s\n\tAvailable Space: %3$s</string>
     <string name="steam_install_space">Download Size: %1$s\nSize on Disk: %2$s\nAvailable Space: %3$s</string>
     <string name="steam_installing_branch">Installing the \"%1$s\" branch</string>

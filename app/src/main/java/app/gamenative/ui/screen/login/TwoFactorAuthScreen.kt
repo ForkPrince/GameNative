@@ -47,7 +47,6 @@ import app.gamenative.R
 import app.gamenative.enums.LoginResult
 import app.gamenative.ui.component.LoadingScreen
 import app.gamenative.ui.component.RingButton
-import app.gamenative.ui.component.RingTextButton
 import app.gamenative.ui.data.UserLoginState
 import app.gamenative.ui.theme.PluviaTheme
 
@@ -56,7 +55,6 @@ fun TwoFactorAuthScreenContent(
     userLoginState: UserLoginState,
     message: String,
     onSetTwoFactor: (String) -> Unit,
-    onUseGuardTotp: () -> Unit,
     onLogin: () -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -79,12 +77,6 @@ fun TwoFactorAuthScreenContent(
 
         if (userLoginState.loginResult == LoginResult.DeviceConfirm) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = PluviaTheme.progressColor, trackColor = PluviaTheme.sliderTrackColor(ProgressIndicatorDefaults.linearTrackColor))
-            Spacer(modifier = Modifier.height(16.dp))
-            RingTextButton(
-                onClick = onUseGuardTotp
-            ) {
-                Text(stringResource(R.string.steam_2fa_use_guard_totp))
-            }
         } else if (userLoginState.loginResult == LoginResult.EmailAuth ||
             userLoginState.loginResult == LoginResult.DeviceAuth
         ) {
@@ -229,9 +221,6 @@ private fun Preview_TwoFactorAuthScreen(
                     },
                     onSetTwoFactor = { value ->
                         currentState = currentState.copy(twoFactorCode = value)
-                    },
-                    onUseGuardTotp = {
-                        currentState = currentState.copy(twoFactorCode = "")
                     },
                     onLogin = {
                         currentState = currentState.copy(twoFactorCode = "")

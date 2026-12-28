@@ -9,11 +9,12 @@ import app.gamenative.enums.LoginScreen
 import app.gamenative.events.AndroidEvent
 import app.gamenative.events.SteamEvent
 import app.gamenative.service.SteamService
+import app.gamenative.service.steamguard.SteamGuardHandler
+import app.gamenative.service.steamguard.SteamGuardKind
+import app.gamenative.service.steamguard.SteamGuardPrompt
 import app.gamenative.ui.data.UserLoginState
 import app.gamenative.PrefManager
 import com.posthog.PostHog
-import `in`.dragonbra.javasteam.steam.authentication.IAuthenticator
-import java.util.concurrent.CompletableFuture
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,74 +32,36 @@ class UserLoginViewModel : ViewModel() {
     val snackEvents = _snackEvents.receiveAsFlow()
 
     private val submitChannel = Channel<String>()
-    private var useGuardTotp: Boolean = false
 
-    private val authenticator = object : IAuthenticator {
-        override fun acceptDeviceConfirmation(): CompletableFuture<Boolean> {
-            Timber.tag("UserLoginViewModel").i("Two-Factor, device confirmation")
-
-            if (useGuardTotp) {
-                useGuardTotp = false
-                return CompletableFuture.completedFuture(false)
-            }
-
+    private val guardHandler = object : SteamGuardHandler {
+        override fun onGuardRequired(prompt: SteamGuardPrompt) {
+            Timber.tag("UserLoginViewModel").i("Steam Guard required: ${prompt.kind}")
             _loginState.update { currentState ->
                 currentState.copy(
-                    loginResult = LoginResult.DeviceConfirm,
+                    loginResult = when (prompt.kind) {
+                        SteamGuardKind.DeviceCode -> LoginResult.DeviceAuth
+                        SteamGuardKind.EmailCode -> LoginResult.EmailAuth
+                        SteamGuardKind.DeviceConfirmation,
+                        SteamGuardKind.EmailConfirmation -> LoginResult.DeviceConfirm
+                    },
                     loginScreen = LoginScreen.TWO_FACTOR,
                     isLoggingIn = false,
-                    lastTwoFactorMethod = "steam_guard",
+                    email = prompt.email,
+                    previousCodeIncorrect = prompt.previousCodeIncorrect,
+                    deviceConfirmationAvailable = prompt.deviceConfirmationAvailable,
+                    emailConfirmation = prompt.kind == SteamGuardKind.EmailConfirmation,
+                    twoFactorCode = if (prompt.previousCodeIncorrect) "" else currentState.twoFactorCode,
+                    lastTwoFactorMethod = when (prompt.kind) {
+                        SteamGuardKind.DeviceCode -> "authenticator_code"
+                        SteamGuardKind.EmailCode -> "email_code"
+                        SteamGuardKind.DeviceConfirmation -> "steam_guard"
+                        SteamGuardKind.EmailConfirmation -> "email_confirmation"
+                    },
                 )
-            }
-
-            return CompletableFuture.completedFuture(true)
-        }
-
-        override fun getDeviceCode(previousCodeWasIncorrect: Boolean): CompletableFuture<String> {
-            Timber.tag("UserLoginViewModel").d("Two-Factor, device code")
-
-            _loginState.update { currentState ->
-                currentState.copy(
-                    loginResult = LoginResult.DeviceAuth,
-                    loginScreen = LoginScreen.TWO_FACTOR,
-                    isLoggingIn = false,
-                    previousCodeIncorrect = previousCodeWasIncorrect,
-                    lastTwoFactorMethod = "authenticator_code",
-                )
-            }
-
-            return CompletableFuture<String>().apply {
-                viewModelScope.launch {
-                    val code = submitChannel.receive()
-                    complete(code)
-                }
             }
         }
 
-        override fun getEmailCode(
-            email: String?,
-            previousCodeWasIncorrect: Boolean,
-        ): CompletableFuture<String> {
-            Timber.tag("UserLoginViewModel").d("Two-Factor, asking for email code")
-
-            _loginState.update { currentState ->
-                currentState.copy(
-                    loginResult = LoginResult.EmailAuth,
-                    loginScreen = LoginScreen.TWO_FACTOR,
-                    isLoggingIn = false,
-                    email = email,
-                    previousCodeIncorrect = previousCodeWasIncorrect,
-                    lastTwoFactorMethod = "email_code",
-                )
-            }
-
-            return CompletableFuture<String>().apply {
-                viewModelScope.launch {
-                    val code = submitChannel.receive()
-                    complete(code)
-                }
-            }
-        }
+        override suspend fun awaitCode(): String = submitChannel.receive()
     }
 
     private val onSteamConnected: (SteamEvent.Connected) -> Unit = {
@@ -136,6 +99,16 @@ class UserLoginViewModel : ViewModel() {
             currentState.copy(
                 isLoggingIn = false,
                 loginResult = it.loginResult,
+                loginScreen = if (
+                    it.loginResult == LoginResult.Failed &&
+                    currentState.loginScreen == LoginScreen.TWO_FACTOR
+                ) {
+                    LoginScreen.QR
+                } else {
+                    currentState.loginScreen
+                },
+                previousCodeIncorrect = false,
+                twoFactorCode = "",
             )
         }
 
@@ -170,8 +143,9 @@ class UserLoginViewModel : ViewModel() {
     private val onBackPressed: (AndroidEvent.BackPressed) -> Unit = {
         val currentLoginScreen = _loginState.value.loginScreen
         if (currentLoginScreen == LoginScreen.TWO_FACTOR) {
+            SteamService.cancelCredentialLogin()
             _loginState.update { currentState ->
-                currentState.copy(loginScreen = LoginScreen.CREDENTIAL)
+                currentState.copy(loginScreen = LoginScreen.CREDENTIAL, isLoggingIn = false)
             }
         } else if (currentLoginScreen == LoginScreen.QR) {
             _loginState.update { currentState ->
@@ -241,6 +215,7 @@ class UserLoginViewModel : ViewModel() {
         PluviaApp.events.off<SteamEvent.LoggedOut, Unit>(onLoggedOut)
 
         SteamService.stopLoginWithQr()
+        SteamService.cancelCredentialLogin()
     }
 
     private fun showSnack(message: String) {
@@ -251,23 +226,33 @@ class UserLoginViewModel : ViewModel() {
 
     fun onCredentialLogin() {
         with(_loginState.value) {
-            if (username.isEmpty() && password.isEmpty()) {
+            if (username.isBlank() || password.isEmpty() || isLoggingIn) {
                 return@with
             }
             SteamService.stopLoginWithQr()
+            _loginState.update { currentState ->
+                currentState.copy(
+                    isLoggingIn = true,
+                    previousCodeIncorrect = false,
+                    twoFactorCode = "",
+                )
+            }
 
             viewModelScope.launch {
                 SteamService.startLoginWithCredentials(
                     username = username,
                     password = password,
                     rememberSession = rememberSession,
-                    authenticator = authenticator,
+                    guardHandler = guardHandler,
                 )
             }
         }
     }
 
     fun submit() {
+        if (_loginState.value.twoFactorCode.length != 5) {
+            return
+        }
         viewModelScope.launch {
             submitChannel.send(_loginState.value.twoFactorCode)
 
@@ -325,21 +310,6 @@ class UserLoginViewModel : ViewModel() {
     fun setTwoFactorCode(twoFactorCode: String) {
         _loginState.update { currentState ->
             currentState.copy(twoFactorCode = twoFactorCode)
-        }
-    }
-
-    fun useGuardTotp() {
-        useGuardTotp = true
-
-        with(_loginState.value) {
-            viewModelScope.launch {
-                SteamService.startLoginWithCredentials(
-                    username = username,
-                    password = password,
-                    rememberSession = rememberSession,
-                    authenticator = authenticator,
-                )
-            }
         }
     }
 
