@@ -4,22 +4,24 @@ import app.gamenative.utils.FakeDataStore
 import app.gamenative.utils.awaitUntil
 import app.gamenative.utils.installFakePrefManager
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrefManagerHideFullscreenDownloadProgressDefaultsTest {
 
     @Test
-    fun hideFullscreenDownloadProgressDefaultsToFalse() {
+    fun hideFullscreenDownloadProgressDefaultsToTrue() {
         installFakePrefManager(FakeDataStore()).use {
-            assertFalse(PrefManager.hideFullscreenDownloadProgress)
+            assertTrue(PrefManager.hideFullscreenDownloadProgress)
         }
     }
 
     @Test
-    fun explicitlyEnabledHideFullscreenDownloadProgressIsKept() {
+    fun explicitlyDisabledHideFullscreenDownloadProgressIsKept() {
         installFakePrefManager(FakeDataStore()).use {
-            PrefManager.hideFullscreenDownloadProgress = true
-            awaitUntil { PrefManager.hideFullscreenDownloadProgress }
+            PrefManager.hideFullscreenDownloadProgress = false
+            awaitUntil { !PrefManager.hideFullscreenDownloadProgress }
+            assertFalse(PrefManager.hideFullscreenDownloadProgress)
         }
     }
 }

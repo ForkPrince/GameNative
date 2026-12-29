@@ -1909,7 +1909,7 @@ object PrefManager {
 
     private val HIDE_FULLSCREEN_DOWNLOAD_PROGRESS = booleanPreferencesKey("hide_fullscreen_download_progress")
     var hideFullscreenDownloadProgress: Boolean
-        get() = getPref(HIDE_FULLSCREEN_DOWNLOAD_PROGRESS, false)
+        get() = getPref(HIDE_FULLSCREEN_DOWNLOAD_PROGRESS, true)
         set(value) {
             setPref(HIDE_FULLSCREEN_DOWNLOAD_PROGRESS, value)
         }
