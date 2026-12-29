@@ -1530,14 +1530,14 @@ object PrefManager {
 
     private val EXPAND_SELECTED_GAME = booleanPreferencesKey("expand_selected_game")
     var expandSelectedGame: Boolean
-        get() = getPref(EXPAND_SELECTED_GAME, true)
+        get() = getPref(EXPAND_SELECTED_GAME, false)
         set(value) {
             setPref(EXPAND_SELECTED_GAME, value)
         }
 
     private val DISABLE_GAME_EXPANSION = booleanPreferencesKey("disable_game_expansion")
     var disableGameExpansion: Boolean
-        get() = getPref(DISABLE_GAME_EXPANSION, false)
+        get() = getPref(DISABLE_GAME_EXPANSION, true)
         set(value) {
             setPref(DISABLE_GAME_EXPANSION, value)
         }

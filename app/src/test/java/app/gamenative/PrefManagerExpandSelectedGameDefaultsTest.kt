@@ -10,18 +10,18 @@ import org.junit.Test
 class PrefManagerExpandSelectedGameDefaultsTest {
 
     @Test
-    fun expandSelectedGameDefaultsToTrue() {
+    fun expandSelectedGameDefaultsToFalse() {
         installFakePrefManager(FakeDataStore()).use {
-            assertTrue(PrefManager.expandSelectedGame)
+            assertFalse(PrefManager.expandSelectedGame)
         }
     }
 
     @Test
-    fun explicitlyDisabledExpandSelectedGameIsKept() {
+    fun explicitlyEnabledExpandSelectedGameIsKept() {
         installFakePrefManager(FakeDataStore()).use {
-            PrefManager.expandSelectedGame = false
-            awaitUntil { !PrefManager.expandSelectedGame }
-            assertFalse(PrefManager.expandSelectedGame)
+            PrefManager.expandSelectedGame = true
+            awaitUntil { PrefManager.expandSelectedGame }
+            assertTrue(PrefManager.expandSelectedGame)
         }
     }
 }

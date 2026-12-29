@@ -10,18 +10,18 @@ import org.junit.Test
 class PrefManagerDisableGameExpansionDefaultsTest {
 
     @Test
-    fun disableGameExpansionDefaultsToFalse() {
+    fun disableGameExpansionDefaultsToTrue() {
         installFakePrefManager(FakeDataStore()).use {
-            assertFalse(PrefManager.disableGameExpansion)
+            assertTrue(PrefManager.disableGameExpansion)
         }
     }
 
     @Test
-    fun explicitlyEnabledDisableGameExpansionIsKept() {
+    fun explicitlyDisabledDisableGameExpansionIsKept() {
         installFakePrefManager(FakeDataStore()).use {
-            PrefManager.disableGameExpansion = true
-            awaitUntil { PrefManager.disableGameExpansion }
-            assertTrue(PrefManager.disableGameExpansion)
+            PrefManager.disableGameExpansion = false
+            awaitUntil { !PrefManager.disableGameExpansion }
+            assertFalse(PrefManager.disableGameExpansion)
         }
     }
 }
