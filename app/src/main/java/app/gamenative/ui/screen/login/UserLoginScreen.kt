@@ -67,7 +67,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
@@ -83,6 +87,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -609,6 +614,7 @@ private fun UserLoginScreenContent(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun CredentialsForm(
     connectionState: ConnectionState,
@@ -729,6 +735,7 @@ private fun CredentialsForm(
                 label = { Text(stringResource(R.string.login_username_hint)) },
                 modifier = Modifier
                     .fillMaxWidth()
+                    .semantics { contentType = ContentType.Username }
                     .focusRequester(usernameFocusRequester)
                     .dpadFocusEscape(
                         focusManager = focusManager,
@@ -742,6 +749,7 @@ private fun CredentialsForm(
                     )
                 },
                 keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Next,
                 ),
@@ -768,6 +776,7 @@ private fun CredentialsForm(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp)
+                .semantics { contentType = ContentType.Password }
                 .focusRequester(passwordFocusRequester)
                 .dpadFocusEscape(
                     focusManager = focusManager,
@@ -782,6 +791,7 @@ private fun CredentialsForm(
             },
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
                 keyboardType = KeyboardType.Password,
                 imeAction = ImeAction.Done,
             ),

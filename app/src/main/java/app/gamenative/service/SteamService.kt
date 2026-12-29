@@ -107,6 +107,9 @@ import `in`.dragonbra.javasteam.steam.authentication.AuthSessionDetails
 import `in`.dragonbra.javasteam.steam.authentication.AuthenticationException
 import app.gamenative.service.steamguard.SteamGuardHandler
 import app.gamenative.service.steamguard.SteamGuardLogin
+import app.gamenative.service.steamguard.SteamGuardLoginResult
+import app.gamenative.service.steamguard.SteamLoginDiagnostics
+import app.gamenative.service.steamguard.SteamPasswordCandidates
 import app.gamenative.service.steamguard.SteamLoginErrors
 import `in`.dragonbra.javasteam.steam.authentication.IChallengeUrlChanged
 import `in`.dragonbra.javasteam.steam.authentication.QrAuthSession
@@ -3781,7 +3784,7 @@ class SteamService : Service(), IChallengeUrlChanged {
                 val accountName = username.trim()
                 val authDetails = AuthSessionDetails().apply {
                     this.username = accountName
-                    this.password = password
+                    this.password = password.trim()
                     this.persistentSession = rememberSession
                     this.deviceFriendlyName = SteamUtils.getMachineName(instance!!)
                     this.clientOSType = EOSType.WinUnknown
@@ -3790,17 +3793,41 @@ class SteamService : Service(), IChallengeUrlChanged {
                         this.guardData = storedGuard[1].takeIf { it.isNotEmpty() }
                     }
                 }
+                Timber.i(
+                    SteamLoginDiagnostics.describeAttempt(
+                        username = accountName,
+                        password = password,
+                        guardDataPresent = !authDetails.guardData.isNullOrEmpty(),
+                    ),
+                )
                 PluviaApp.events.emit(SteamEvent.LogonStarted(username))
-                val result = SteamGuardLogin(steamClient.authentication, guardHandler).login(authDetails)
-                val pollResult = result.pollResult
+                val candidates = SteamPasswordCandidates.candidates(password)
+                var result: SteamGuardLoginResult? = null
+                for ((index, candidate) in candidates.withIndex()) {
+                    authDetails.password = candidate
+                    try {
+                        result = SteamGuardLogin(steamClient.authentication, guardHandler).login(authDetails)
+                        break
+                    } catch (e: AuthenticationException) {
+                        if (e.result?.name != "InvalidPassword" || index == candidates.lastIndex) {
+                            throw e
+                        }
+                        Timber.i(
+                            "Steam rejected ${candidate.length}-char password candidate, " +
+                                "trying shorter Steam truncation",
+                        )
+                    }
+                }
+                val pollResult = result!!.pollResult
                 if (pollResult.accountName.isEmpty() && pollResult.refreshToken.isEmpty()) {
                     throw Exception("No account name or refresh token received.")
                 }
                 pollResult.newGuardData?.takeIf { it.isNotEmpty() }?.let {
                     PrefManager.steamGuardData = "${pollResult.accountName}\n$it"
                 }
+                Timber.i("Steam credential auth complete, starting CM logon with refresh token")
                 login(
-                    clientId = result.clientId,
+                    clientId = result!!.clientId,
                     username = pollResult.accountName,
                     accessToken = pollResult.accessToken,
                     refreshToken = pollResult.refreshToken,
@@ -3811,6 +3838,13 @@ class SteamService : Service(), IChallengeUrlChanged {
                 throw e
             } catch (e: Exception) {
                 Timber.e(e, "Login failed")
+                Timber.i(
+                    SteamLoginDiagnostics.describeFailure(
+                        stage = "credentials-auth",
+                        resultName = (e as? AuthenticationException)?.result?.name,
+                        errorClass = e.javaClass.simpleName,
+                    ),
+                )
                 val message = SteamLoginErrors.message(instance!!, e)
                 val event = SteamEvent.LogonEnded(username, LoginResult.Failed, message)
                 PluviaApp.events.emit(event)
