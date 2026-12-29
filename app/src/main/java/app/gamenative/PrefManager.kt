@@ -1730,12 +1730,12 @@ object PrefManager {
 
     /**
      * Whether games marked hidden on Steam/GOG are shown in the library by default.
-     * Defaults to true so previously visible games do not disappear after an update; users can
-     * turn it off to hide them again.
+     * Defaults to false so hidden games stay hidden; users can turn it on to show them.
+     * Only the default changed: a value the user explicitly set is stored and kept.
      */
     private val SHOW_HIDDEN_GAMES_BY_DEFAULT = booleanPreferencesKey("show_hidden_games_by_default")
     var showHiddenGamesByDefault: Boolean
-        get() = getPref(SHOW_HIDDEN_GAMES_BY_DEFAULT, true)
+        get() = getPref(SHOW_HIDDEN_GAMES_BY_DEFAULT, false)
         set(value) {
             setPref(SHOW_HIDDEN_GAMES_BY_DEFAULT, value)
         }

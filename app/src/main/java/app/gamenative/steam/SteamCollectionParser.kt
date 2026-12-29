@@ -23,7 +23,13 @@ object SteamCollectionParser {
                     if (json.has("filterSpec")) skippedDynamic++
                     continue
                 }
-                val appIds = buildSet { for (i in 0 until added.length()) add(added.getInt(i)) }
+                val removed = json.optJSONArray("removed")
+                val removedIds = if (removed == null) {
+                    emptySet()
+                } else {
+                    buildSet { for (i in 0 until removed.length()) add(removed.getInt(i)) }
+                }
+                val appIds = buildSet { for (i in 0 until added.length()) add(added.getInt(i)) } - removedIds
                 // optString returns the literal "null" for a JSON-null value, so treat that (and blank) as absent.
                 val id = json.optString("id").takeUnless { it.isBlank() || it == "null" }
                     ?: e.key.removePrefix(KEY_PREFIX)
