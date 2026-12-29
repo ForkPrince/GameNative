@@ -1535,6 +1535,13 @@ object PrefManager {
             setPref(EXPAND_SELECTED_GAME, value)
         }
 
+    private val DISABLE_GAME_EXPANSION = booleanPreferencesKey("disable_game_expansion")
+    var disableGameExpansion: Boolean
+        get() = getPref(DISABLE_GAME_EXPANSION, false)
+        set(value) {
+            setPref(DISABLE_GAME_EXPANSION, value)
+        }
+
     private val ITEMS_PER_PAGE = intPreferencesKey("items_per_page")
     var itemsPerPage: Int
         get() = getPref(ITEMS_PER_PAGE, 50)

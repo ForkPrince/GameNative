@@ -13,12 +13,14 @@ internal fun shelfLeadsWithRecommendation(size: Int, isRecommended: (Int) -> Boo
 internal fun shelfHomeIndex(leadsWithRecommendation: Boolean): Int = if (leadsWithRecommendation) 1 else 0
 
 internal fun shelfExpandedIndex(
+    disableExpansion: Boolean,
     expandSelected: Boolean,
     focusIndex: Int?,
     firstIndex: Int,
     size: Int,
     isRecommended: (Int) -> Boolean,
 ): Int = when {
+    disableExpansion -> -1
     !expandSelected -> firstIndex
     focusIndex == null || focusIndex !in 0 until size || isRecommended(focusIndex) -> -1
     else -> focusIndex

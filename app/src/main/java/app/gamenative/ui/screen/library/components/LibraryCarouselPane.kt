@@ -374,11 +374,13 @@ internal fun LibraryCarouselPane(
     } else {
         -1
     }
-    val expandSelectedGame = shelfWideFirstIndex >= 0 && PrefManager.expandSelectedGame
+    val disableGameExpansion = shelf && PrefManager.disableGameExpansion
+    val expandSelectedGame = shelfWideFirstIndex >= 0 && !disableGameExpansion && PrefManager.expandSelectedGame
     var shelfWideIndexState by remember { mutableIntStateOf(-1) }
-    val shelfWideIndex = if (expandSelectedGame) {
+    val shelfWideIndex = if (expandSelectedGame || disableGameExpansion) {
         shelfExpandedIndex(
-            expandSelected = true,
+            disableExpansion = disableGameExpansion,
+            expandSelected = expandSelectedGame,
             focusIndex = focusTargetListIndex,
             firstIndex = shelfWideFirstIndex,
             size = state.appInfoList.size,
@@ -389,14 +391,17 @@ internal fun LibraryCarouselPane(
     }
     val shelfWideAnimatable = remember { Animatable(0f) }
     val shelfWideFullProgress = remember { mutableStateOf(1f) }
+    val shelfWideZeroProgress = remember { mutableStateOf(0f) }
     val shelfWideProgress = when {
         !shelf -> null
         expandSelectedGame -> shelfWideFullProgress
+        disableGameExpansion -> shelfWideZeroProgress
         else -> shelfWideAnimatable.asState()
     }
-    LaunchedEffect(shelf, expandSelectedGame, focusTargetListIndex, shelfWideFirstIndex, state.appInfoList) {
-        if (!shelf || expandSelectedGame) return@LaunchedEffect
+    LaunchedEffect(shelf, expandSelectedGame, disableGameExpansion, focusTargetListIndex, shelfWideFirstIndex, state.appInfoList) {
+        if (!shelf || expandSelectedGame || disableGameExpansion) return@LaunchedEffect
         val targetIndex = shelfExpandedIndex(
+            disableExpansion = false,
             expandSelected = expandSelectedGame,
             focusIndex = focusTargetListIndex,
             firstIndex = shelfWideFirstIndex,
@@ -473,7 +478,7 @@ internal fun LibraryCarouselPane(
             }
             // A scroll measures its distance once, so a wide tile narrowing ahead of the target does so before the
             // row moves; one widening never shifts the target's start.
-            if (!expandSelectedGame && shelfWideProgress != null && targetIndex != shelfWideIndex) {
+            if (!expandSelectedGame && !disableGameExpansion && shelfWideProgress != null && targetIndex != shelfWideIndex) {
                 snapshotFlow { shelfWideProgress.value <= 0f || shelfNavigation.intValue != navigation }.first { it }
                 if (shelfNavigation.intValue != navigation) return@launch
             }

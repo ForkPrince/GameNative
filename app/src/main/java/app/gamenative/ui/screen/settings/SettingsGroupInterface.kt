@@ -453,6 +453,18 @@ fun SettingsGroupInterface(
             },
         )
 
+        var disableGameExpansion by rememberSaveable { mutableStateOf(PrefManager.disableGameExpansion) }
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            title = { Text(text = stringResource(R.string.settings_interface_disable_game_expansion_title)) },
+            subtitle = { Text(text = stringResource(R.string.settings_interface_disable_game_expansion_subtitle)) },
+            state = disableGameExpansion,
+            onCheckedChange = {
+                disableGameExpansion = it
+                PrefManager.disableGameExpansion = it
+            },
+        )
+
         SettingsSwitch(
             colors = settingsTileColorsAlt(),
             title = { Text(text = stringResource(R.string.settings_interface_show_recommendations_title)) },

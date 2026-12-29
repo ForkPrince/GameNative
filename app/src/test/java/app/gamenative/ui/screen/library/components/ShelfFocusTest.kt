@@ -26,12 +26,21 @@ class ShelfFocusTest {
     @Test
     fun expandsTheSelectedGameWhenAsked() {
         val recommended = listOf(true, false, false, false)
-        assertEquals(2, shelfExpandedIndex(true, 2, 1, recommended.size) { recommended[it] })
-        assertEquals(3, shelfExpandedIndex(true, 3, 1, recommended.size) { recommended[it] })
-        assertEquals(-1, shelfExpandedIndex(true, 0, 1, recommended.size) { recommended[it] })
-        assertEquals(-1, shelfExpandedIndex(true, null, 1, recommended.size) { recommended[it] })
-        assertEquals(-1, shelfExpandedIndex(true, 9, 1, recommended.size) { recommended[it] })
-        assertEquals(1, shelfExpandedIndex(false, 2, 1, recommended.size) { recommended[it] })
+        assertEquals(2, shelfExpandedIndex(false, true, 2, 1, recommended.size) { recommended[it] })
+        assertEquals(3, shelfExpandedIndex(false, true, 3, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(false, true, 0, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(false, true, null, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(false, true, 9, 1, recommended.size) { recommended[it] })
+        assertEquals(1, shelfExpandedIndex(false, false, 2, 1, recommended.size) { recommended[it] })
+    }
+
+    @Test
+    fun expandsNothingWhenExpansionIsDisabled() {
+        val recommended = listOf(true, false, false, false)
+        assertEquals(-1, shelfExpandedIndex(true, true, 2, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(true, false, 2, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(true, false, 1, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(true, true, 1, 1, recommended.size) { recommended[it] })
     }
 
     @Test
