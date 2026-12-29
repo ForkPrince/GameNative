@@ -642,6 +642,24 @@ fun SettingsGroupInterface(
             },
         )
 
+        var hideFullscreenDownloadProgress by rememberSaveable {
+            mutableStateOf(PrefManager.hideFullscreenDownloadProgress)
+        }
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            title = {
+                Text(text = stringResource(R.string.settings_interface_hide_fullscreen_download_progress_title))
+            },
+            subtitle = {
+                Text(text = stringResource(R.string.settings_interface_hide_fullscreen_download_progress_subtitle))
+            },
+            state = hideFullscreenDownloadProgress,
+            onCheckedChange = {
+                hideFullscreenDownloadProgress = it
+                PrefManager.hideFullscreenDownloadProgress = it
+            },
+        )
+
         // Download speed setting
         val downloadSpeedLabels = listOf(
             stringResource(R.string.settings_download_slow),

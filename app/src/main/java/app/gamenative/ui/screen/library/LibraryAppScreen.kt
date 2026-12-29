@@ -1787,7 +1787,7 @@ internal fun AppScreenContent(
         )
 
         // Ambient mode during downloads
-        if (isDownloading) {
+        if (isDownloading && !PrefManager.hideFullscreenDownloadProgress) {
             AmbientDownloadOverlay(
                 gameName = displayInfo.name,
                 downloadProgress = downloadProgress,

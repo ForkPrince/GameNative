@@ -1773,6 +1773,8 @@
     <string name="settings_interface_custom_game_import_as_steam">Import custom games as Steam games</string>
     <string name="settings_interface_wifi_only_title">Download only over Wi-Fi/LAN</string>
     <string name="settings_interface_wifi_only_subtitle">Prevent downloads on cellular data</string>
+    <string name="settings_interface_hide_fullscreen_download_progress_title">Hide full-screen download progress</string>
+    <string name="settings_interface_hide_fullscreen_download_progress_subtitle">Don\'t dim the game page to a full-screen progress bar while a download is running</string>
     <string name="settings_interface_external_storage_title">Write to external storage</string>
     <string name="settings_interface_no_external_storage">No external storage detected</string>
     <string name="settings_interface_external_storage_subtitle">Save games to external storage</string>

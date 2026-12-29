@@ -1886,6 +1886,13 @@ object PrefManager {
             setPref(DOWNLOAD_ON_WIFI_ONLY, value)
         }
 
+    private val HIDE_FULLSCREEN_DOWNLOAD_PROGRESS = booleanPreferencesKey("hide_fullscreen_download_progress")
+    var hideFullscreenDownloadProgress: Boolean
+        get() = getPref(HIDE_FULLSCREEN_DOWNLOAD_PROGRESS, false)
+        set(value) {
+            setPref(HIDE_FULLSCREEN_DOWNLOAD_PROGRESS, value)
+        }
+
     // Maximum number of concurrent downloads (8=slow, 16=medium, 24=fast, 32=blazing)
     private val DOWNLOAD_SPEED = intPreferencesKey("download_speed")
     var downloadSpeed: Int
