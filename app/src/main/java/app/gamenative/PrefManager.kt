@@ -1528,6 +1528,13 @@ object PrefManager {
             setPref(CLEANER_LIBRARY_BARS, value)
         }
 
+    private val EXPAND_SELECTED_GAME = booleanPreferencesKey("expand_selected_game")
+    var expandSelectedGame: Boolean
+        get() = getPref(EXPAND_SELECTED_GAME, true)
+        set(value) {
+            setPref(EXPAND_SELECTED_GAME, value)
+        }
+
     private val ITEMS_PER_PAGE = intPreferencesKey("items_per_page")
     var itemsPerPage: Int
         get() = getPref(ITEMS_PER_PAGE, 50)

@@ -441,6 +441,18 @@ fun SettingsGroupInterface(
             },
         )
 
+        var expandSelectedGame by rememberSaveable { mutableStateOf(PrefManager.expandSelectedGame) }
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            title = { Text(text = stringResource(R.string.settings_interface_expand_selected_game_title)) },
+            subtitle = { Text(text = stringResource(R.string.settings_interface_expand_selected_game_subtitle)) },
+            state = expandSelectedGame,
+            onCheckedChange = {
+                expandSelectedGame = it
+                PrefManager.expandSelectedGame = it
+            },
+        )
+
         SettingsSwitch(
             colors = settingsTileColorsAlt(),
             title = { Text(text = stringResource(R.string.settings_interface_show_recommendations_title)) },

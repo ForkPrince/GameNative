@@ -1770,6 +1770,8 @@
     <string name="settings_interface_show_gamepad_hints_subtitle">Show the controller button hints bar at the bottom of the screen</string>
     <string name="settings_interface_cleaner_library_bars_title">Cleaner library bars</string>
     <string name="settings_interface_cleaner_library_bars_subtitle">Replace the library tabs and hints bar with a source dropdown, search and menu buttons, and a minimal hints row</string>
+    <string name="settings_interface_expand_selected_game_title">Expand selected game</string>
+    <string name="settings_interface_expand_selected_game_subtitle">In the shelf layout, the selected game expands into a wide tile instead of only the first game</string>
     <string name="settings_interface_icon_style">Icon style</string>
     <string name="settings_interface_custom_games">Custom Games</string>
     <string name="settings_interface_custom_game_import_as_steam">Import custom games as Steam games</string>

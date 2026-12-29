@@ -14,8 +14,10 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.unit.Constraints
 import app.gamenative.theme.ThemeReflection
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.asState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.scrollBy
@@ -368,21 +370,32 @@ internal fun LibraryCarouselPane(
     // A recommendation leading the shelf stays in view at its left while the game after it has focus.
     val shelfLeadsWithRec = shelf && shelfLeadsWithRecommendation(state.appInfoList.size) { state.appInfoList[it].isRecommended }
     val currentFocusTargetIndex by rememberUpdatedState(focusTargetListIndex)
-    // The shelf's wide tile is the first game of the library, after a recommendation shown ahead of it, and is wide
-    // only while it is the focused game: 1 = wide, 0 = a cover like the rest.
-    val shelfWideIndex = if (shelf && PluviaTheme.shelfWideFirst) {
+    val shelfWideFirstIndex = if (shelf && PluviaTheme.shelfWideFirst) {
         state.appInfoList.indexOfFirst { !it.isRecommended }
     } else {
         -1
     }
-    val shelfWideProgress = if (shelf) {
-        animateFloatAsState(
-            targetValue = if (shelfWideIndex >= 0 && focusTargetListIndex == shelfWideIndex) 1f else 0f,
-            animationSpec = tween(durationMillis = SHELF_WIDE_RESIZE_MS),
-            label = "shelfWideTile",
+    val expandSelectedGame = shelfWideFirstIndex >= 0 && PrefManager.expandSelectedGame
+    var shelfWideIndex by remember { mutableIntStateOf(-1) }
+    val shelfWideAnimatable = remember { Animatable(0f) }
+    val shelfWideProgress = if (shelf) shelfWideAnimatable.asState() else null
+    LaunchedEffect(shelf, expandSelectedGame, focusTargetListIndex, shelfWideFirstIndex, state.appInfoList) {
+        if (!shelf) return@LaunchedEffect
+        val targetIndex = shelfExpandedIndex(
+            expandSelected = expandSelectedGame,
+            focusIndex = focusTargetListIndex,
+            firstIndex = shelfWideFirstIndex,
+            size = state.appInfoList.size,
+            isRecommended = { state.appInfoList[it].isRecommended },
         )
-    } else {
-        null
+        if (targetIndex != shelfWideIndex) {
+            shelfWideAnimatable.animateTo(0f, tween(durationMillis = SHELF_WIDE_RESIZE_MS))
+            shelfWideIndex = targetIndex
+        }
+        shelfWideAnimatable.animateTo(
+            if (targetIndex >= 0 && focusTargetListIndex == targetIndex) 1f else 0f,
+            tween(durationMillis = SHELF_WIDE_RESIZE_MS),
+        )
     }
     val shelfNavigation = remember { mutableIntStateOf(0) }
     // The cover the last D-pad move went to; that move scrolls the row itself.
@@ -392,7 +405,9 @@ internal fun LibraryCarouselPane(
     fun shelfCenterOffset(index: Int): Int {
         val info = listState.layoutInfo
         val itemWidth = with(density) {
-            if (index == shelfWideIndex) shelfLayout?.wideTileWidth?.roundToPx() else shelfLayout?.tileWidth?.roundToPx()
+            val wide = index == shelfWideIndex ||
+                (expandSelectedGame && index in state.appInfoList.indices && !state.appInfoList[index].isRecommended)
+            if (wide) shelfLayout?.wideTileWidth?.roundToPx() else shelfLayout?.tileWidth?.roundToPx()
         } ?: 0
         return shelfCenterScrollOffset(info.viewportSize.width, itemWidth, info.beforeContentPadding)
     }

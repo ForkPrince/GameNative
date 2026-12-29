@@ -12,6 +12,18 @@ internal fun shelfLeadsWithRecommendation(size: Int, isRecommended: (Int) -> Boo
 /** The game the Shelf opens on. */
 internal fun shelfHomeIndex(leadsWithRecommendation: Boolean): Int = if (leadsWithRecommendation) 1 else 0
 
+internal fun shelfExpandedIndex(
+    expandSelected: Boolean,
+    focusIndex: Int?,
+    firstIndex: Int,
+    size: Int,
+    isRecommended: (Int) -> Boolean,
+): Int = when {
+    !expandSelected -> firstIndex
+    focusIndex == null || focusIndex !in 0 until size || isRecommended(focusIndex) -> -1
+    else -> focusIndex
+}
+
 /** The item scrolled to the row's start to show [index]: the row start for the game after a leading recommendation. */
 internal fun shelfScrollAnchor(index: Int, leadsWithRecommendation: Boolean): Int =
     if (leadsWithRecommendation && index == 1) 0 else index

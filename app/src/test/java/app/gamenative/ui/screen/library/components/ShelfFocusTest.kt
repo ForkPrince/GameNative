@@ -24,6 +24,17 @@ class ShelfFocusTest {
     }
 
     @Test
+    fun expandsTheSelectedGameWhenAsked() {
+        val recommended = listOf(true, false, false, false)
+        assertEquals(2, shelfExpandedIndex(true, 2, 1, recommended.size) { recommended[it] })
+        assertEquals(3, shelfExpandedIndex(true, 3, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(true, 0, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(true, null, 1, recommended.size) { recommended[it] })
+        assertEquals(-1, shelfExpandedIndex(true, 9, 1, recommended.size) { recommended[it] })
+        assertEquals(1, shelfExpandedIndex(false, 2, 1, recommended.size) { recommended[it] })
+    }
+
+    @Test
     fun keepsTheRowAtItsStartForTheGameAfterTheRecommendation() {
         assertEquals(0, shelfScrollAnchor(0, true))
         assertEquals(0, shelfScrollAnchor(1, true))
