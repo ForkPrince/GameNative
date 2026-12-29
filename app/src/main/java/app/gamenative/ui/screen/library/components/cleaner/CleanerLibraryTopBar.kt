@@ -152,81 +152,81 @@ fun CleanerLibraryTopBar(
         ) {
             val pillInteractionSource = remember { MutableInteractionSource() }
             val pillShape = RoundedCornerShape(CleanerBarsTokens.pillRadius)
-            Box(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .heightIn(min = CleanerBarsTokens.pillHeight)
-                    .clip(pillShape)
-                    .background(CleanerBarsTokens.accent)
-                    .focusRing(pillInteractionSource, pillShape, width = 2.dp)
-                    .focusRequester(pillFocusRequester)
-                    .selectable(
-                        selected = dropdownOpen,
-                        interactionSource = pillInteractionSource,
-                        indication = null,
-                        onClick = onPillClick,
-                    )
-                    .padding(horizontal = CleanerBarsTokens.pillPadding),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(CleanerBarsTokens.pillGap),
-                    verticalAlignment = Alignment.CenterVertically,
+            Box(modifier = Modifier.weight(1f)) {
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = CleanerBarsTokens.pillHeight)
+                        .clip(pillShape)
+                        .background(CleanerBarsTokens.accent)
+                        .focusRing(pillInteractionSource, pillShape, width = 2.dp)
+                        .focusRequester(pillFocusRequester)
+                        .selectable(
+                            selected = dropdownOpen,
+                            interactionSource = pillInteractionSource,
+                            indication = null,
+                            onClick = onPillClick,
+                        )
+                        .padding(horizontal = CleanerBarsTokens.pillPadding),
+                    contentAlignment = Alignment.CenterStart,
                 ) {
-                    if (currentTab == LibraryTab.FAVORITES) {
-                        Icon(
-                            imageVector = Icons.Rounded.Star,
-                            contentDescription = null,
-                            tint = CleanerBarsTokens.text,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                    Text(
-                        text = stringResource(cleanerTabLabelRes(currentTab)),
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = CleanerBarsTokens.pillTextSize,
-                            lineHeight = 20.sp,
-                            letterSpacing = 0.sp,
-                        ),
-                        fontWeight = FontWeight.Bold,
-                        color = CleanerBarsTokens.text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (currentTab == LibraryTab.RECOMMENDED && recommendedSeenDay != today) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(CleanerBarsTokens.text, CircleShape),
-                        )
-                    }
-                    if (count != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(CleanerBarsTokens.pillGap),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (currentTab == LibraryTab.FAVORITES) {
+                            Icon(
+                                imageVector = Icons.Rounded.Star,
+                                contentDescription = null,
+                                tint = CleanerBarsTokens.text,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
                         Text(
-                            text = count.toString(),
+                            text = stringResource(cleanerTabLabelRes(currentTab)),
                             style = MaterialTheme.typography.bodyLarge.copy(
                                 fontSize = CleanerBarsTokens.pillTextSize,
                                 lineHeight = 20.sp,
                                 letterSpacing = 0.sp,
                             ),
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.Bold,
                             color = CleanerBarsTokens.text,
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (currentTab == LibraryTab.RECOMMENDED && recommendedSeenDay != today) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .background(CleanerBarsTokens.text, CircleShape),
+                            )
+                        }
+                        if (count != null) {
+                            Text(
+                                text = count.toString(),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontSize = CleanerBarsTokens.pillTextSize,
+                                    lineHeight = 20.sp,
+                                    letterSpacing = 0.sp,
+                                ),
+                                fontWeight = FontWeight.Medium,
+                                color = CleanerBarsTokens.text,
+                                maxLines = 1,
+                            )
+                        }
+                        Icon(
+                            imageVector = if (dropdownOpen) {
+                                Icons.Default.KeyboardArrowUp
+                            } else {
+                                Icons.Default.KeyboardArrowDown
+                            },
+                            contentDescription = null,
+                            tint = CleanerBarsTokens.text,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
-                    Icon(
-                        imageVector = if (dropdownOpen) {
-                            Icons.Default.KeyboardArrowUp
-                        } else {
-                            Icons.Default.KeyboardArrowDown
-                        },
-                        contentDescription = null,
-                        tint = CleanerBarsTokens.text,
-                        modifier = Modifier.size(20.dp),
-                    )
                 }
             }
-            Spacer(modifier = Modifier.weight(1f))
             CleanerTopIconButton(
                 icon = Icons.Default.Search,
                 contentDescription = stringResource(R.string.search),
@@ -483,7 +483,6 @@ private fun CleanerTopIconButton(
                 scaleY = scale
             }
             .size(CleanerBarsTokens.iconButtonSize)
-            .clip(CircleShape)
             .focusRing(interactionSource, CircleShape, width = 2.dp)
             .selectable(
                 selected = false,
