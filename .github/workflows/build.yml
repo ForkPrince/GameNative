@@ -136,11 +136,6 @@ jobs:
             --mode=universal
           unzip -o app-release.apks universal.apk
 
-      - name: Copy lineage file
-        run: |
-          mkdir -p app/keystores
-          cp prod-debug.lineage app/keystores/prod-debug.lineage
-
       - name: Dual sign universal APK
         env:
           APK_FILE: ${{ steps.version.outputs.apk_file }}
@@ -156,7 +151,6 @@ jobs:
             BUILD_TOOLS_DIR="${ANDROID_SDK_ROOT}/build-tools/34.0.0"
           fi
           "${BUILD_TOOLS_DIR}/apksigner" sign \
-            --lineage app/keystores/prod-debug.lineage \
             --ks app/keystores/keystore \
             --ks-key-alias "$DEBUG_ALIAS" \
             --ks-pass pass:$DEBUG_STORE_PASS \
