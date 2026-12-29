@@ -31,6 +31,7 @@ import app.gamenative.api.ApiResult
 import app.gamenative.api.DebugReportApi
 import app.gamenative.api.SupportApi
 import app.gamenative.billing.PlayBilling
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.ui.component.dialog.AccountSignInDialog
 import app.gamenative.ui.component.dialog.DiscordLinkDialog
 import app.gamenative.ui.component.dialog.openAccountUrl
@@ -123,7 +124,17 @@ fun SettingsGroupGameNativeAccount() {
             SettingsMenuLink(
                 colors = settingsTileColors(),
                 title = { Text(stringResource(R.string.gamenative_account_sign_in)) },
-                subtitle = { Text(stringResource(R.string.gamenative_account_sign_in_subtitle)) },
+                subtitle = {
+                    Text(
+                        stringResource(
+                            if (PremiumOverride.showPremiumUi()) {
+                                R.string.gamenative_account_sign_in_subtitle
+                            } else {
+                                R.string.gamenative_account_sign_in_subtitle_no_premium
+                            },
+                        ),
+                    )
+                },
                 icon = { Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null) },
                 onClick = { showSignIn = true },
             )
@@ -136,7 +147,9 @@ fun SettingsGroupGameNativeAccount() {
                 subtitle = {
                     Text(
                         when {
-                            current != null -> stringResource(R.string.gamenative_account_plan, tierLabel(current.tier))
+                            current != null && PremiumOverride.showPremiumUi() ->
+                                stringResource(R.string.gamenative_account_plan, tierLabel(current.tier))
+                            current != null -> stringResource(R.string.gamenative_account_sign_in_subtitle_no_premium)
                             loadFailed -> stringResource(R.string.gamenative_account_load_failed)
                             else -> stringResource(R.string.gamenative_account_loading)
                         },
@@ -148,27 +161,29 @@ fun SettingsGroupGameNativeAccount() {
                 },
             )
 
-            SettingsMenuLink(
-                colors = settingsTileColors(),
-                title = { Text(stringResource(R.string.gamenative_account_manage_subscription)) },
-                subtitle = {
-                    Text(
-                        stringResource(
-                            portalMessage ?: managedElsewhere ?: R.string.gamenative_account_manage_subscription_subtitle,
-                        ),
-                    )
-                },
-                icon = { Icon(Icons.Filled.CreditCard, contentDescription = null) },
-                enabled = !portalBusy,
-                onClick = {
-                    portalBusy = true
-                    portalMessage = R.string.gamenative_account_manage_subscription_opening
-                    scope.launch {
-                        portalMessage = openSubscriptionManagement(context, current)
-                        portalBusy = false
-                    }
-                },
-            )
+            if (PremiumOverride.showPremiumUi()) {
+                SettingsMenuLink(
+                    colors = settingsTileColors(),
+                    title = { Text(stringResource(R.string.gamenative_account_manage_subscription)) },
+                    subtitle = {
+                        Text(
+                            stringResource(
+                                portalMessage ?: managedElsewhere ?: R.string.gamenative_account_manage_subscription_subtitle,
+                            ),
+                        )
+                    },
+                    icon = { Icon(Icons.Filled.CreditCard, contentDescription = null) },
+                    enabled = !portalBusy,
+                    onClick = {
+                        portalBusy = true
+                        portalMessage = R.string.gamenative_account_manage_subscription_opening
+                        scope.launch {
+                            portalMessage = openSubscriptionManagement(context, current)
+                            portalBusy = false
+                        }
+                    },
+                )
+            }
 
             SettingsMenuLink(
                 colors = settingsTileColors(),

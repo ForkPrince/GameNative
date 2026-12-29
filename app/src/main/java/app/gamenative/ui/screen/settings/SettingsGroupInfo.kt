@@ -15,6 +15,7 @@ import app.gamenative.Constants
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.billing.Membership
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.ui.component.dialog.LibrariesDialog
 import app.gamenative.ui.component.dialog.SupportersDialog
 import app.gamenative.ui.theme.settingsTileColors
@@ -47,16 +48,18 @@ fun SettingsGroupInfo() {
             )
         }
 
-        SettingsSwitch(
-            colors = settingsTileColorsAlt(),
-            state = askForTip,
-            title = { Text(stringResource(R.string.settings_info_ask_tip_title)) },
-            subtitle = { Text(text = stringResource(R.string.settings_info_ask_tip_subtitle)) },
-            onCheckedChange = {
-                askForTip = it
-                PrefManager.tipped = !askForTip
-            },
-        )
+        if (PremiumOverride.showPremiumUi()) {
+            SettingsSwitch(
+                colors = settingsTileColorsAlt(),
+                state = askForTip,
+                title = { Text(stringResource(R.string.settings_info_ask_tip_title)) },
+                subtitle = { Text(text = stringResource(R.string.settings_info_ask_tip_subtitle)) },
+                onCheckedChange = {
+                    askForTip = it
+                    PrefManager.tipped = !askForTip
+                },
+            )
+        }
 
         SettingsMenuLink(
             colors = settingsTileColors(),

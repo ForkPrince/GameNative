@@ -53,6 +53,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.gamenative.R
 import app.gamenative.billing.Membership
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.optimize.Entitlement
 import app.gamenative.optimize.EntitlementLine
 import app.gamenative.optimize.Metrics
@@ -81,6 +82,13 @@ fun OptimizeCardHost(gameRunning: Boolean, blocked: Boolean) {
     val request by OptimizeController.cardRequest.collectAsState()
     val current = request ?: return
     if (gameRunning || blocked) return
+    if (current.card.kind == OptimizeCard.ENTITLEMENT && !PremiumOverride.showPremiumUi()) {
+        val context = LocalContext.current
+        LaunchedEffect(current) {
+            OptimizeController.answer(context, current.appId, current.card, OptimizeCards.ACTION_DISMISSED)
+        }
+        return
+    }
     OptimizeCardDialog(current)
 }
 

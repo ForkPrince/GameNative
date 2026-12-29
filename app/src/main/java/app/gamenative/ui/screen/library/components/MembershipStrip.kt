@@ -59,6 +59,7 @@ import app.gamenative.R
 import app.gamenative.api.AccountApi
 import app.gamenative.billing.Membership
 import app.gamenative.billing.PlayBilling
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.optimize.EntitlementLine
 import app.gamenative.optimize.OptimizeController
 import app.gamenative.optimize.OptimizeStatus
@@ -376,7 +377,7 @@ internal fun MembershipSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
 ) {
-    if (!visible) return
+    if (!visible || !PremiumOverride.showPremiumUi()) return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val canManage = PrefManager.gameNativeSignedIn.value || PlayBilling.hasActivePlan.value

@@ -22,10 +22,11 @@ object Membership {
         else -> null
     }
 
-    fun isMember(): Boolean =
+    fun isMember(): Boolean = PremiumOverride.member(
         BuildConfig.GOLD ||
             isPaidTier(AccountApi.account.value?.tier) ||
-            PlayBilling.hasActivePlan.value
+            PlayBilling.hasActivePlan.value,
+    )
 
     fun pitchMessage(context: Context): String {
         val price = PlayBilling.cachedPlans.value.firstOrNull { it.tier == "basic" }?.price

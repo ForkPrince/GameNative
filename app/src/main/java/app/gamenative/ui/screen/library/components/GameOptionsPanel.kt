@@ -87,6 +87,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.gamenative.R
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.ui.component.focusOnNavigationKey
 import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.data.AppMenuOption
@@ -284,7 +285,8 @@ private fun OptionItem(
     )
 
     val icon = getIconForOption(option.optionType)
-    val isPremium = option.optionType == AppOptionMenuType.Optimize || option.optionType == AppOptionMenuType.AiDebugRun
+    val isPremium = PremiumOverride.showPremiumUi() &&
+        (option.optionType == AppOptionMenuType.Optimize || option.optionType == AppOptionMenuType.AiDebugRun)
     val isDestructive = option.optionType == AppOptionMenuType.Uninstall ||
         option.optionType == AppOptionMenuType.ResetToDefaults ||
         option.optionType == AppOptionMenuType.ResetDrm

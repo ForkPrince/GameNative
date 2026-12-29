@@ -69,7 +69,8 @@ object PlayBilling {
     fun isPlayInstall(): Boolean = playInstall == true
 
     fun enabled(context: Context): Boolean =
-        !BuildConfig.XR_BUILD && BuildConfig.REVENUECAT_API_KEY.isNotEmpty() && isPlayInstall(context)
+        PremiumOverride.showPremiumUi() &&
+            !BuildConfig.XR_BUILD && BuildConfig.REVENUECAT_API_KEY.isNotEmpty() && isPlayInstall(context)
 
     fun init(app: Application) {
         isPlayInstall(app)

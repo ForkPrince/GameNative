@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.gamenative.R
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.ui.screen.support.basicPlanBody
 import app.gamenative.ui.screen.support.proPlanBody
 import app.gamenative.ui.component.BenefitCard
@@ -53,6 +55,10 @@ fun DebugPaywallScreen(
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    if (!PremiumOverride.showPremiumUi()) {
+        LaunchedEffect(Unit) { onDismiss() }
+        return
+    }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(

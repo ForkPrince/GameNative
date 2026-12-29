@@ -60,6 +60,7 @@ import android.content.ContextWrapper
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.billing.Membership
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.billing.PlayBilling
 import app.gamenative.optimize.OptimizeStatus
 import app.gamenative.ui.component.requestFocusAfterLayout
@@ -461,7 +462,7 @@ internal fun basicPlanBody(): String {
 internal fun proPlanBody(): String =
     stringResource(R.string.membership_plan_pro_optimize) + " " + stringResource(R.string.debug_paywall_tier10_body)
 
-internal fun upgradeOffered(reason: String?): Boolean = !SupportApi.isFairUse(reason)
+internal fun upgradeOffered(reason: String?): Boolean = PremiumOverride.showPremiumUi() && !SupportApi.isFairUse(reason)
 
 @Composable
 internal fun fairUseReasonText(hours: Int?, fallback: String? = null): String {
@@ -484,6 +485,7 @@ internal fun upgradeReasonText(reason: String?, resetsAt: Long? = null, message:
         return fairUseReasonText(SupportApi.FairUse(resetsAt, null).hoursLeft())
     }
     if (reason == SupportApi.REASON_FIX_QUOTA) return fixQuotaText(resetsAt, message)
+    if (!PremiumOverride.showPremiumUi()) return stringResource(R.string.support_ai_unavailable)
     return when (reason) {
         SupportApi.REASON_TRIAL_USED -> stringResource(R.string.support_upgrade_reason_trial_used)
         SupportApi.REASON_FIX_UPGRADE -> stringResource(R.string.support_fix_upgrade_reason)

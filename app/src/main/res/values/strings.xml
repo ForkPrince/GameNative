@@ -1357,6 +1357,8 @@
     <string name="gamenative_account_title">GameNative account</string>
     <string name="gamenative_account_sign_in">Sign in</string>
     <string name="gamenative_account_sign_in_subtitle">Sign in to see your plan and manage your subscription.</string>
+    <string name="gamenative_account_sign_in_subtitle_no_premium">Sign in to sync AI help and support.</string>
+    <string name="support_ai_unavailable">AI replies are not available for this conversation right now.</string>
     <string name="gamenative_account_loading">Loading your account details.</string>
     <string name="gamenative_account_load_failed">Your account details could not be loaded. Select to try again.</string>
     <string name="gamenative_account_plan">Plan: %1$s</string>

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.billing.Membership
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.ui.util.SnackbarManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ object PendingCheckout {
     private lateinit var appContext: Context
 
     fun init(context: Context) {
+        if (!PremiumOverride.showPremiumUi()) return
         appContext = context.applicationContext
         scope.launch {
             try {

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.billing.Membership
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.optimize.Entitlement
 import app.gamenative.optimize.EntitlementLine
 import app.gamenative.optimize.OptimizeController
@@ -245,7 +246,11 @@ fun planText(text: PlanText): String {
 /** The plan line for an entitlement already chosen for the surface ([OptimizeController.shownEntitlement]). */
 @Composable
 fun optimizeEntitlementLine(entitlement: Entitlement?, exhausted: Boolean = false): EntitlementLine? =
-    OptimizeStatus.entitlementLine(entitlement, exhausted, PrefManager.gameNativeSignedIn.value, Membership.isMember(), Membership.planKey())
+    if (PremiumOverride.showPremiumUi()) {
+        OptimizeStatus.entitlementLine(entitlement, exhausted, PrefManager.gameNativeSignedIn.value, Membership.isMember(), Membership.planKey())
+    } else {
+        null
+    }
 
 /** A short status or plan line: plain label text in [color], no background. */
 @Composable
@@ -286,6 +291,7 @@ fun OptimizePlanLine(entitlement: Entitlement?, exhausted: Boolean = false, modi
  */
 @Composable
 fun OptimizeStatusLine(status: OptimizeStatus?, line: EntitlementLine? = null, modifier: Modifier = Modifier) {
+    if (status == OptimizeStatus.TrialUsed && !PremiumOverride.showPremiumUi()) return
     val res = status?.let { OptimizeStatus.pillRes(it, line) } ?: return
     OptimizeLabel(text = stringResource(res), color = optimizeStatusColor(status), modifier = modifier)
 }
@@ -296,7 +302,7 @@ fun OptimizeStatusLine(status: OptimizeStatus?, line: EntitlementLine? = null, m
  */
 @Composable
 fun OptimizeUpsell(line: EntitlementLine?, modifier: Modifier = Modifier, buttonModifier: Modifier = Modifier) {
-    if (!OptimizeStatus.showsUpsell(line)) return
+    if (!PremiumOverride.showPremiumUi() || !OptimizeStatus.showsUpsell(line)) return
     val accent = PluviaTheme.colors.accentPurple
     GradientBorderSurface(modifier = modifier.fillMaxWidth(), accent = accent) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

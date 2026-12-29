@@ -100,6 +100,7 @@ import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.api.AccountApi
 import app.gamenative.billing.Membership
+import app.gamenative.billing.PremiumOverride
 import app.gamenative.data.SteamFriend
 import app.gamenative.events.AndroidEvent
 import app.gamenative.events.SteamEvent
@@ -328,7 +329,7 @@ fun SystemMenu(
     val listScroll = rememberScrollState()
     val cardIntoView = remember { BringIntoViewRequester() }
 
-    val showMembershipRow = Membership.isMember() || Membership.tierKnown()
+    val showMembershipRow = PremiumOverride.showPremiumUi() && (Membership.isMember() || Membership.tierKnown())
 
     LaunchedEffect(isOpen) {
         if (isOpen && PrefManager.gameNativeSignedIn.value) AccountApi.fetchAccount()

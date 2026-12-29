@@ -797,7 +797,7 @@ private fun NoticeCard(
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Filled.WorkspacePremium,
+                        imageVector = if (upgradeOffered(notice.reason)) Icons.Filled.WorkspacePremium else Icons.Filled.SmartToy,
                         contentDescription = null,
                         tint = PluviaTheme.colors.accentPurple,
                         modifier = Modifier.size(20.dp),
