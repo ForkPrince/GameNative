@@ -1723,7 +1723,7 @@ object PrefManager {
 
     private val HIDE_AI_FEATURES = booleanPreferencesKey("hide_ai_features")
     var hideAiFeatures: Boolean
-        get() = getPref(HIDE_AI_FEATURES, false)
+        get() = getPref(HIDE_AI_FEATURES, true)
         set(value) {
             setPref(HIDE_AI_FEATURES, value)
         }
