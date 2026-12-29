@@ -520,15 +520,14 @@ private fun cleanerTabLabelRes(tab: LibraryTab): Int =
 private fun cleanerSafeInsets(): Triple<Dp, Dp, Dp> {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val sideInsets = WindowInsets.statusBars
-        .union(WindowInsets.navigationBars)
-    val topInsets = sideInsets
+    val insets = WindowInsets.statusBars
         .union(WindowInsets.displayCutout)
+        .union(WindowInsets.navigationBars)
     return with(density) {
         Triple(
-            sideInsets.getLeft(density, layoutDirection).toDp(),
-            sideInsets.getRight(density, layoutDirection).toDp(),
-            topInsets.getTop(density).toDp(),
+            insets.getLeft(density, layoutDirection).toDp(),
+            insets.getRight(density, layoutDirection).toDp(),
+            insets.getTop(density).toDp(),
         )
     }
 }
