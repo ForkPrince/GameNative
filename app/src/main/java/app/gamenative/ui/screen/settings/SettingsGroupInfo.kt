@@ -21,6 +21,7 @@ import app.gamenative.ui.component.dialog.SupportersDialog
 import app.gamenative.ui.theme.settingsTileColors
 import app.gamenative.ui.theme.settingsTileColorsAlt
 import com.alorma.compose.settings.ui.SettingsGroup
+import com.posthog.PostHog
 import app.gamenative.ui.component.settings.SettingsMenuLink
 import app.gamenative.ui.component.settings.SettingsSwitch
 
@@ -99,6 +100,7 @@ fun SettingsGroupInfo() {
             onCheckedChange = {
                 usageAnalytics = it
                 PrefManager.usageAnalyticsEnabled = it
+                if (it) PostHog.optIn() else PostHog.optOut()
             },
         )
     }

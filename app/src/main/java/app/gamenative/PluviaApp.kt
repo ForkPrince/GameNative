@@ -18,6 +18,7 @@ import app.gamenative.events.EventDispatcher
 import app.gamenative.mods.NexusAuthManager
 import app.gamenative.neuralscale.NeuralScaleNpu
 import app.gamenative.powercontrol.PowerManager
+import app.gamenative.privacy.TelemetryPolicy
 import app.gamenative.service.ActiveGameRegistry
 import app.gamenative.service.DownloadService
 import app.gamenative.service.SteamService
@@ -154,12 +155,20 @@ class PluviaApp : SplitCompatApplication() {
         }
 
         // Initialize PostHog Analytics
+        val analyticsEnabled = PrefManager.usageAnalyticsEnabled
         val postHogConfig = PostHogAndroidConfig(
             apiKey = BuildConfig.POSTHOG_API_KEY,
             host = BuildConfig.POSTHOG_HOST,
         ).apply {
             /* turn every event into an identified one */
             personProfiles = PersonProfiles.ALWAYS
+            optOut = TelemetryPolicy.postHogOptOut(analyticsEnabled)
+            preloadFeatureFlags = analyticsEnabled
+            sendFeatureFlagEvent = analyticsEnabled
+            sessionReplay = false
+            captureApplicationLifecycleEvents = analyticsEnabled
+            captureDeepLinks = analyticsEnabled
+            captureScreenViews = analyticsEnabled
             propertiesSanitizer = PostHogPropertiesSanitizer { properties ->
                 // SDK deep-link capture copies every query parameter (OAuth code, relay token,
                 // nxm key) into its own property. Our own events only carry https urls, so a
@@ -177,11 +186,13 @@ class PluviaApp : SplitCompatApplication() {
             }
         }
         PostHogAndroid.setup(this, postHogConfig)
-        com.posthog.PostHog.register("build_flavor", BuildConfig.FLAVOR)
-        DeviceInfo.registerSuperProperties(this)
-        Thread({ DeviceInfo.registerGpuSuperProperties(applicationContext) }, "device-info").apply { isDaemon = true }.start()
+        if (analyticsEnabled) {
+            com.posthog.PostHog.register("build_flavor", BuildConfig.FLAVOR)
+            DeviceInfo.registerSuperProperties(this)
+            Thread({ DeviceInfo.registerGpuSuperProperties(applicationContext) }, "device-info").apply { isDaemon = true }.start()
+        }
 
-        if (PrefManager.usageAnalyticsEnabled) {
+        if (analyticsEnabled) {
             com.posthog.PostHog.capture(
                 event = "\$set",
                 properties = mapOf(
@@ -194,7 +205,7 @@ class PluviaApp : SplitCompatApplication() {
 
         Thread {
             PowerManager.initialize(this)
-            DeviceInfo.registerPowerSuperProperties()
+            if (analyticsEnabled) DeviceInfo.registerPowerSuperProperties()
         }.start()
     }
 

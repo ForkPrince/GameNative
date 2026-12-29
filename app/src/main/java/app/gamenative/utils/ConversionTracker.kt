@@ -65,16 +65,8 @@ object ConversionTracker {
     }
 
     private fun capture(event: String, properties: MutableMap<String, Any>) {
-        if (PrefManager.usageAnalyticsEnabled) {
-            PostHog.capture(event = event, properties = properties)
-        } else {
-            properties["\$process_person_profile"] = false
-            PostHog.capture(
-                event = event,
-                distinctId = UUID.randomUUID().toString(),
-                properties = properties,
-            )
-        }
+        if (!PrefManager.usageAnalyticsEnabled) return
+        PostHog.capture(event = event, properties = properties)
     }
 
     // ---- Campaign attribution for later installs/launches (usage analytics only) ----

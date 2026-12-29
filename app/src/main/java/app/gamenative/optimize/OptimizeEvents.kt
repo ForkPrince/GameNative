@@ -2,6 +2,7 @@ package app.gamenative.optimize
 
 import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
+import app.gamenative.privacy.TelemetryPolicy
 import com.posthog.PostHog
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
@@ -17,8 +18,7 @@ import timber.log.Timber
 /**
  * The Optimize funnel, sent to our own API in small batches: which cards were shown and answered, which steps went
  * on and how they were judged. Fire and forget: a batch the server did not take is kept in memory for the next one.
- * Feature telemetry keyed by the device-scoped Optimize id; the PostHog mirror of a few events follows the analytics
- * setting.
+ * Feature telemetry keyed by the device-scoped Optimize id; nothing is sent unless usage analytics is on.
  */
 object OptimizeEvents {
     const val CARD_SHOWN = "card_shown"
@@ -104,6 +104,7 @@ object OptimizeEvents {
 
     /** Queues [event] for the next batch; [device] is the device block every batch carries. */
     fun record(event: JSONObject, device: () -> JSONObject) {
+        if (!TelemetryPolicy.shouldRecordFunnel(PrefManager.usageAnalyticsEnabled)) return
         mirror(event)
         synchronized(lock) {
             queue.addLast(event)

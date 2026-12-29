@@ -2,6 +2,7 @@ package app.gamenative.data
 
 import android.content.Context
 import app.gamenative.PrefManager
+import app.gamenative.privacy.TelemetryPolicy
 import app.gamenative.utils.Net
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -331,12 +332,18 @@ object RecommendationRepository {
 
     /**
      * Static recommendation + optional featured for the All-tab hero slot.
-     * Always fetches so featured reflects the current campaign; the recommendation stays stable
-     * for the day via its own cache; the cache is the offline fallback.
+     * Fetches only when recommendations or boot ads are on, so featured reflects the current
+     * campaign; the recommendation stays stable for the day via its own cache; the cache is
+     * the offline fallback.
      */
     suspend fun getHero(context: Context): HeroResponse =
         withContext(Dispatchers.IO) {
-            val fetched = if (MOCK_HERO_RESPONSE) parseHero(MOCK_HERO_JSON) else fetchRemote()
+            val fetchCampaigns = TelemetryPolicy.shouldFetchCampaigns(
+                PrefManager.showRecommendations,
+                PrefManager.bootScreenAdsEnabled,
+                PrefManager.bootScreenRecommendationsEnabled,
+            )
+            val fetched = if (!fetchCampaigns) null else if (MOCK_HERO_RESPONSE) parseHero(MOCK_HERO_JSON) else fetchRemote()
             if (fetched != null) {
                 val featured = fetched.featured?.takeIf { it.flavors.targetsThisBuild() }
                 val featuredList = fetched.featuredList

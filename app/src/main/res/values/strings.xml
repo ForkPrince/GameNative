@@ -1602,7 +1602,7 @@
     <string name="boot_progress_component">component %1$s</string>
     <string name="boot_progress_core_driver">core driver %1$s</string>
     <string name="settings_info_usage_analytics_title">Usage analytics</string>
-    <string name="settings_info_usage_analytics_subtitle">We never track personal information. Disabling this stops non-essential analytics, however core game performance data is still collected as a legitimate interest to improve compatibility.</string>
+    <string name="settings_info_usage_analytics_subtitle">Off by default. When on, anonymous usage and game performance data is sent to improve compatibility.</string>
 
     <!-- Settings: Themes -->
     <string name="themes_title">Themes</string>

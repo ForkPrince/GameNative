@@ -23,6 +23,7 @@ import app.gamenative.data.filterForCountry
 import app.gamenative.display.GamescopeSettings
 import app.gamenative.neuralscale.NeuralscaleSettings
 import app.gamenative.powercontrol.autotuning.DeviceGate
+import app.gamenative.privacy.TelemetryPolicy
 import app.gamenative.enums.AppTheme
 import app.gamenative.ui.enums.AppFilter
 import app.gamenative.ui.enums.HomeDestination
@@ -1708,7 +1709,7 @@ object PrefManager {
 
     private val BOOT_SCREEN_ADS_ENABLED = booleanPreferencesKey("boot_screen_ads_enabled")
     var bootScreenAdsEnabled: Boolean
-        get() = getPref(BOOT_SCREEN_ADS_ENABLED, true)
+        get() = getPref(BOOT_SCREEN_ADS_ENABLED, TelemetryPolicy.BOOT_ADS_DEFAULT)
         set(value) {
             setPref(BOOT_SCREEN_ADS_ENABLED, value)
         }
@@ -1723,7 +1724,7 @@ object PrefManager {
     // Show game recommendations in library
     private val SHOW_RECOMMENDATIONS = booleanPreferencesKey("show_recommendations")
     var showRecommendations: Boolean
-        get() = getPref(SHOW_RECOMMENDATIONS, true)
+        get() = getPref(SHOW_RECOMMENDATIONS, TelemetryPolicy.RECOMMENDATIONS_DEFAULT)
         set(value) {
             setPref(SHOW_RECOMMENDATIONS, value)
         }
@@ -2184,14 +2185,14 @@ object PrefManager {
 
     private val USAGE_ANALYTICS_ENABLED = booleanPreferencesKey("usage_analytics_enabled")
     var usageAnalyticsEnabled: Boolean
-        get() = getPref(USAGE_ANALYTICS_ENABLED, true)
+        get() = getPref(USAGE_ANALYTICS_ENABLED, TelemetryPolicy.ANALYTICS_DEFAULT)
         set(value) { setPref(USAGE_ANALYTICS_ENABLED, value) }
 
     // FEX code maps: record which code FEX translated and upload it (FexCodeMaps). The key is the one of the
     // earlier single FEX code cache switch, so a player who turned that off stays off.
     private val FEX_CODE_MAP_UPLOAD_ENABLED = booleanPreferencesKey("fex_code_cache_enabled")
     var fexCodeMapUploadEnabled: Boolean
-        get() = getPref(FEX_CODE_MAP_UPLOAD_ENABLED, true)
+        get() = getPref(FEX_CODE_MAP_UPLOAD_ENABLED, TelemetryPolicy.FEX_CODE_MAP_UPLOAD_DEFAULT)
         set(value) {
             setPref(FEX_CODE_MAP_UPLOAD_ENABLED, value)
             if (!value) setPref(FEX_CODE_CACHE_USE_ENABLED, false)
@@ -2321,6 +2322,6 @@ object PrefManager {
         set(value) { setPref(ENABLE_NETWORK_LAUNCHER_CONNECTIVITY_NOTIFICATION, value) }
     private val SHARED_SHADER_CACHE = booleanPreferencesKey("shared_shader_cache")
     var sharedShaderCache: Boolean
-        get() = getPref(SHARED_SHADER_CACHE, true)
+        get() = getPref(SHARED_SHADER_CACHE, TelemetryPolicy.SHARED_SHADER_CACHE_DEFAULT)
         set(value) { setPref(SHARED_SHADER_CACHE, value) }
 }
