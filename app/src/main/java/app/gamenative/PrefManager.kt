@@ -1521,6 +1521,13 @@ object PrefManager {
             setPref(SHOW_GAMEPAD_HINTS, value)
         }
 
+    private val CLEANER_LIBRARY_BARS = booleanPreferencesKey("cleaner_library_bars")
+    var cleanerLibraryBars: Boolean
+        get() = getPref(CLEANER_LIBRARY_BARS, false)
+        set(value) {
+            setPref(CLEANER_LIBRARY_BARS, value)
+        }
+
     private val ITEMS_PER_PAGE = intPreferencesKey("items_per_page")
     var itemsPerPage: Int
         get() = getPref(ITEMS_PER_PAGE, 50)

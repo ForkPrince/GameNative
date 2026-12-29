@@ -429,6 +429,18 @@ fun SettingsGroupInterface(
             },
         )
 
+        var cleanerLibraryBars by rememberSaveable { mutableStateOf(PrefManager.cleanerLibraryBars) }
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            title = { Text(text = stringResource(R.string.settings_interface_cleaner_library_bars_title)) },
+            subtitle = { Text(text = stringResource(R.string.settings_interface_cleaner_library_bars_subtitle)) },
+            state = cleanerLibraryBars,
+            onCheckedChange = {
+                cleanerLibraryBars = it
+                PrefManager.cleanerLibraryBars = it
+            },
+        )
+
         SettingsSwitch(
             colors = settingsTileColorsAlt(),
             title = { Text(text = stringResource(R.string.settings_interface_show_recommendations_title)) },

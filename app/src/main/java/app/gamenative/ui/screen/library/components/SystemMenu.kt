@@ -44,6 +44,7 @@ import androidx.compose.material.icons.automirrored.filled.AirplaneTicket
 import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
@@ -314,6 +315,7 @@ fun SystemMenu(
     onEpicLogoutClick: () -> Unit,
     onAmazonLoginClick: () -> Unit,
     onAmazonLogoutClick: () -> Unit,
+    onAddGameClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     MenuSoundOnOpenChange(isOpen)
@@ -321,6 +323,7 @@ fun SystemMenu(
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val firstItemFocusRequester = remember { FocusRequester() }
+    val settingsItemFocusRequester = remember { FocusRequester() }
     val rotateFocusRequester = remember { FocusRequester() }
     val profileFocusRequester = remember { FocusRequester() }
     val membershipFocusRequester = remember { FocusRequester() }
@@ -741,6 +744,21 @@ fun SystemMenu(
                         modifier = Modifier.focusGroup(),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        if (onAddGameClick != null) {
+                            SystemMenuItem(
+                                text = stringResource(R.string.add_custom_game_dialog_title),
+                                icon = Icons.Default.Add,
+                                onClick = {
+                                    onDismiss()
+                                    onAddGameClick()
+                                },
+                                modifier = Modifier.focusProperties {
+                                    up = if (showMembershipRow) membershipFocusRequester else profileFocusRequester
+                                },
+                                focusRequester = firstItemFocusRequester,
+                            )
+                        }
+
                         SystemMenuItem(
                             text = stringResource(R.string.settings_text),
                             icon = Icons.Default.Settings,
@@ -748,10 +766,18 @@ fun SystemMenu(
                                 onNavigateRoute(PluviaScreen.Settings.route)
                                 onDismiss()
                             },
-                            modifier = Modifier.focusProperties {
-                                up = if (showMembershipRow) membershipFocusRequester else profileFocusRequester
+                            modifier = if (onAddGameClick == null) {
+                                Modifier.focusProperties {
+                                    up = if (showMembershipRow) membershipFocusRequester else profileFocusRequester
+                                }
+                            } else {
+                                Modifier
                             },
-                            focusRequester = firstItemFocusRequester,
+                            focusRequester = if (onAddGameClick == null) {
+                                firstItemFocusRequester
+                            } else {
+                                settingsItemFocusRequester
+                            },
                         )
 
                         SystemMenuItem(

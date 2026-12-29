@@ -127,6 +127,9 @@ import app.gamenative.ui.screen.library.components.LibraryOptionsPanel
 import app.gamenative.ui.screen.library.components.LibrarySearchBar
 import app.gamenative.ui.screen.library.components.LibrarySourceNotLoggedInSplash
 import app.gamenative.ui.screen.library.components.LibraryTabBar
+import app.gamenative.ui.screen.library.components.cleaner.CleanerLibraryBottomBar
+import app.gamenative.ui.screen.library.components.cleaner.CleanerLibraryTopBar
+import app.gamenative.ui.screen.library.components.cleaner.CleanerSourceDropdownOverlay
 import app.gamenative.ui.screen.library.components.shelfHomeIndex
 import app.gamenative.ui.screen.library.components.shelfLeadsWithRecommendation
 import app.gamenative.ui.screen.library.components.shelfScrollAnchor
@@ -469,6 +472,21 @@ private fun LibraryScreenContent(
     // buttons would otherwise light up for ~100ms and then lose focus).
     var tabBarHasFocus by remember { mutableStateOf(false) }
     var lastBootstrapAtMs by remember { mutableLongStateOf(0L) }
+    val cleanerLibraryBars = PrefManager.cleanerLibraryBars
+    var cleanerDropdownOpen by remember { mutableStateOf(false) }
+    var cleanerSuppressPillRefocus by remember { mutableStateOf(false) }
+    val cleanerPillFocusRequester = remember { FocusRequester() }
+    var cleanerTopBarHasFocus by remember { mutableStateOf(false) }
+    var cleanerDropdownHasFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(cleanerTopBarHasFocus, cleanerDropdownHasFocus, cleanerDropdownOpen) {
+        if (cleanerLibraryBars) {
+            tabBarHasFocus = cleanerTopBarHasFocus || cleanerDropdownHasFocus || cleanerDropdownOpen
+            if (tabBarHasFocus) {
+                pendingGridFocusRequest = false
+                pendingCarouselFocusRequest = false
+            }
+        }
+    }
 
     fun getContentLastIndex(): Int {
         return if (state.currentTab == LibraryTab.RECOMMENDED) {
@@ -983,6 +1001,7 @@ private fun LibraryScreenContent(
             !isSystemMenuOpen &&
             !state.isOptionsPanelOpen &&
             !state.isSearching &&
+            !cleanerDropdownOpen &&
             !rootHasFocus
     }
 
@@ -1160,7 +1179,9 @@ private fun LibraryScreenContent(
 
                         // L1 button - previous tab
                         KeyEvent.KEYCODE_BUTTON_L1 -> {
-                            if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen) {
+                            if (cleanerDropdownOpen) {
+                                true
+                            } else if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen) {
                                 if (canBootstrapContentFocus) {
                                     requestContentFocusOrDefer()
                                 }
@@ -1173,7 +1194,9 @@ private fun LibraryScreenContent(
 
                         // R1 button - next tab
                         KeyEvent.KEYCODE_BUTTON_R1 -> {
-                            if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen) {
+                            if (cleanerDropdownOpen) {
+                                true
+                            } else if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen) {
                                 if (canBootstrapContentFocus) {
                                     requestContentFocusOrDefer()
                                 }
@@ -1187,6 +1210,8 @@ private fun LibraryScreenContent(
                         // SELECT button - toggle options panel (library filters/sort)
                         KeyEvent.KEYCODE_BUTTON_SELECT -> {
                             if (selectedAppId == null && !isSystemMenuOpen) {
+                                cleanerSuppressPillRefocus = cleanerDropdownOpen
+                                cleanerDropdownOpen = false
                                 onOptionsPanelToggle(!state.isOptionsPanelOpen)
                                 true
                             } else {
@@ -1199,6 +1224,8 @@ private fun LibraryScreenContent(
                         KeyEvent.KEYCODE_MENU,
                         -> {
                             if (selectedAppId == null && !state.isOptionsPanelOpen) {
+                                cleanerSuppressPillRefocus = cleanerDropdownOpen
+                                cleanerDropdownOpen = false
                                 isSystemMenuOpen = !isSystemMenuOpen
                                 true
                             } else {
@@ -1209,6 +1236,8 @@ private fun LibraryScreenContent(
                         // Y button - toggle search
                         KeyEvent.KEYCODE_BUTTON_Y -> {
                             if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen) {
+                                cleanerSuppressPillRefocus = cleanerDropdownOpen
+                                cleanerDropdownOpen = false
                                 // typing on the soft keyboard by touch leaves touch mode on, which would hide the rings
                                 ensureKeyboardInputMode()
                                 onIsSearching(!state.isSearching)
@@ -1224,6 +1253,7 @@ private fun LibraryScreenContent(
                                 !state.isSearching &&
                                 !state.isOptionsPanelOpen &&
                                 !isSystemMenuOpen &&
+                                !cleanerDropdownOpen &&
                                 !tabBarHasFocus
                             ) {
                                 toggleFocusedFavorite()
@@ -1237,6 +1267,9 @@ private fun LibraryScreenContent(
                             if (selectedAppId != null) {
                                 // Let LibraryAppScreen handle its own B-button
                                 false
+                            } else if (cleanerDropdownOpen) {
+                                cleanerDropdownOpen = false
+                                true
                             } else if (isSystemMenuOpen) {
                                 isSystemMenuOpen = false
                                 true
@@ -1450,6 +1483,35 @@ private fun LibraryScreenContent(
                             if (isListFocusable()) searchFocusScope.launch { focusFirstSearchResult() }
                         },
                     )
+                } else if (cleanerLibraryBars) {
+                    CleanerLibraryTopBar(
+                        currentTab = state.currentTab,
+                        tabCounts = libraryTabCounts(state),
+                        dropdownOpen = cleanerDropdownOpen,
+                        pillFocusRequester = cleanerPillFocusRequester,
+                        onPillClick = { cleanerDropdownOpen = !cleanerDropdownOpen },
+                        onSearchClick = {
+                            cleanerDropdownOpen = false
+                            onIsSearching(true)
+                        },
+                        onMenuClick = {
+                            cleanerDropdownOpen = false
+                            isSystemMenuOpen = true
+                        },
+                        onNavigateDownToGrid = {
+                            if (isListFocusable()) {
+                                requestContentFocusOrDefer()
+                            }
+                        },
+                        onPreviousTab = onPreviousTab,
+                        onNextTab = onNextTab,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .onFocusChanged { focusState ->
+                                cleanerTopBarHasFocus = focusState.hasFocus
+                            },
+                    )
                 } else {
                     // Tab bar when not searching
                     LibraryTabBar(
@@ -1514,7 +1576,21 @@ private fun LibraryScreenContent(
         }
 
         // Bottom action bar
-        if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen) {
+        if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen &&
+            cleanerLibraryBars && !state.isSearching
+        ) {
+            CleanerLibraryBottomBar(
+                favoriteLabelRes = if (focusedLibraryItem()?.let { it.appId in favorites } == true) {
+                    R.string.option_remove_from_favorites
+                } else {
+                    R.string.option_add_to_favorites
+                },
+                onOptionsClick = { onOptionsPanelToggle(true) },
+                onSystemClick = { isSystemMenuOpen = true },
+                onFavoriteClick = { toggleFocusedFavorite() },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        } else if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen) {
             val libraryActions = libraryGamepadActions(
                 searching = state.isSearching,
                 favorites = favorites,
@@ -1530,6 +1606,26 @@ private fun LibraryScreenContent(
                 actions = libraryActions,
                 modifier = Modifier.align(Alignment.BottomCenter),
                 visible = true,
+            )
+        }
+
+        if (selectedAppId == null && cleanerLibraryBars) {
+            CleanerSourceDropdownOverlay(
+                currentTab = state.currentTab,
+                tabs = state.visibleLibraryTabs,
+                tabCounts = libraryTabCounts(state),
+                dropdownOpen = cleanerDropdownOpen,
+                pillFocusRequester = cleanerPillFocusRequester,
+                suppressPillRefocus = cleanerSuppressPillRefocus,
+                onSuppressPillRefocusChange = { cleanerSuppressPillRefocus = it },
+                onDropdownOpenChange = { cleanerDropdownOpen = it },
+                onTabSelected = onTabChanged,
+                onFiltersClick = { onOptionsPanelToggle(true) },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onFocusChanged { focusState ->
+                        cleanerDropdownHasFocus = focusState.hasFocus
+                    },
             )
         }
 
@@ -1615,6 +1711,7 @@ private fun LibraryScreenContent(
                         callbacks = PlatformLogoutCallbacks(),
                     )
                 },
+                onAddGameClick = if (cleanerLibraryBars) onAddCustomGameClick else null,
             )
 
         }

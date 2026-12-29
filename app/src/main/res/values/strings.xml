@@ -139,6 +139,8 @@
     <string name="tab_recommended">Recommended</string>
     <string name="gog_rec_empty">Add or play some games to get GOG recommendations based on your library.</string>
     <string name="tab_all">All</string>
+    <string name="tab_all_games">All games</string>
+    <string name="cleaner_bars_filters_and_sort">Filters and sort</string>
     <string name="tab_favorites">Favorites</string>
     <string name="favorites_empty_title">No favorites yet</string>
     <string name="favorites_empty_message">Open a game’s details menu to add it to favorites, or press the controller’s west face button while a game is focused (X on Xbox, Square on PlayStation, or Y on Nintendo-style layouts).</string>
@@ -1764,6 +1766,8 @@
     <string name="settings_interface_warn_before_exit_subtitle">Require double back press to exit — first press shows a warning</string>
     <string name="settings_interface_show_gamepad_hints_title">Show controller hints</string>
     <string name="settings_interface_show_gamepad_hints_subtitle">Show the controller button hints bar at the bottom of the screen</string>
+    <string name="settings_interface_cleaner_library_bars_title">Cleaner library bars</string>
+    <string name="settings_interface_cleaner_library_bars_subtitle">Replace the library tabs and hints bar with a source dropdown, search and menu buttons, and a minimal hints row</string>
     <string name="settings_interface_icon_style">Icon style</string>
     <string name="settings_interface_custom_games">Custom Games</string>
     <string name="settings_interface_custom_game_import_as_steam">Import custom games as Steam games</string>
