@@ -1396,8 +1396,11 @@ internal fun AppScreenContent(
                             .align(Alignment.TopEnd)
                             .windowInsetsPadding(
                                 WindowInsets.statusBars
-                                    .union(WindowInsets.displayCutout)
-                                    .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                                    .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                                    .union(
+                                        WindowInsets.displayCutout
+                                            .only(WindowInsetsSides.Top),
+                                    ),
                             )
                             .padding(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1438,9 +1441,10 @@ internal fun AppScreenContent(
                 // Back button (top left).
                 // The hero image is intentionally drawn full-bleed through the status bar
                 // and any display cutout (notch / hole-punch / side cutout). The button
-                // itself, however, has to stay tappable, so it's pushed inwards by whichever
-                // is larger of the status bar inset or the cutout inset on each affected
-                // edge before the visual 16dp padding is applied.
+                // itself, however, has to stay tappable, so it's pushed down by whichever
+                // is larger of the status bar inset or the cutout inset at the top before
+                // the visual 16dp padding is applied. Side cutouts are not inset, so the
+                // back and fullscreen buttons mirror each other at the frame edges.
                 ActionIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.back),
@@ -1448,8 +1452,11 @@ internal fun AppScreenContent(
                     modifier = Modifier
                         .windowInsetsPadding(
                             WindowInsets.statusBars
-                                .union(WindowInsets.displayCutout)
-                                .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                                .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                                .union(
+                                    WindowInsets.displayCutout
+                                        .only(WindowInsetsSides.Top),
+                                ),
                         )
                         .padding(16.dp),
                 )
