@@ -54,6 +54,7 @@ import app.gamenative.mods.NexusModManager
 import app.gamenative.html5.Html5OptInService
 import app.gamenative.html5.host.Html5Routing
 import app.gamenative.optimize.OptimizeController
+import app.gamenative.optimize.OptimizeOverride
 import app.gamenative.ui.component.dialog.CommunityConfigsDialog
 import app.gamenative.ui.component.dialog.CommunityHardwareScope
 import app.gamenative.ui.component.dialog.ContainerConfigDialog
@@ -721,6 +722,7 @@ abstract class BaseAppScreen {
         context: Context,
         libraryItem: LibraryItem,
     ): AppMenuOption? {
+        if (!OptimizeOverride.showOptimizeButton()) return null
         // optimize tunes the wine container from wine session samples; html5 runs never produce any.
         val isHtml5 = Html5Routing.rememberIsHtml5App(context, libraryItem.appId)
         if (isHtml5) return null
