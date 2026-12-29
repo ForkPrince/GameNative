@@ -5,6 +5,7 @@ import app.gamenative.utils.DebugReportUtils
 import app.gamenative.utils.executeCancellable
 import androidx.compose.runtime.mutableStateOf
 import app.gamenative.PrefManager
+import app.gamenative.account.AccountOverride
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -525,7 +526,9 @@ object SupportApi {
     }
 
     suspend fun startDiscordLink(appState: String): ApiResult<String> =
-        call(
+        if (AccountOverride.REMOVED) {
+            ApiResult.HttpError(401, NOT_SIGNED_IN)
+        } else call(
             name = "link-discord/start",
             build = {
                 it.url("$BASE_URL/link-discord/start")
@@ -546,6 +549,7 @@ object SupportApi {
     data class DiscordLinkStatus(val status: String, val token: String?, val name: String?)
 
     suspend fun createDiscordLinkCode(device: String, signedIn: Boolean): ApiResult<DiscordLinkCode> {
+        if (AccountOverride.REMOVED) return ApiResult.HttpError(401, NOT_SIGNED_IN)
         val build: (Request.Builder) -> Request.Builder = {
             it.url("$BASE_URL/link-discord/qr")
                 .post(JSONObject().put("device", device).toString().toRequestBody(JSON_TYPE))
@@ -565,6 +569,7 @@ object SupportApi {
     }
 
     suspend fun pollDiscordLinkCode(code: String, nonce: String, signedIn: Boolean): ApiResult<DiscordLinkStatus> {
+        if (AccountOverride.REMOVED) return ApiResult.HttpError(401, NOT_SIGNED_IN)
         val build: (Request.Builder) -> Request.Builder = {
             it.url("$BASE_URL/link-discord/qr/$code").header(LINK_NONCE_HEADER, nonce).get()
         }

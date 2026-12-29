@@ -16,6 +16,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.gamenative.account.AccountOverride
 import app.gamenative.data.EulaInfo
 import app.gamenative.data.GameSource
 import app.gamenative.data.SteamApp
@@ -1330,6 +1331,7 @@ object PrefManager {
     val discordRelayTokenPresent = mutableStateOf(false)
     var discordRelayToken: String
         get() {
+            if (AccountOverride.REMOVED) return ""
             val encryptedBytes = getPref(DISCORD_RELAY_TOKEN_ENC, ByteArray(0))
             if (encryptedBytes.isNotEmpty()) {
                 return String(Crypto.decrypt(encryptedBytes))

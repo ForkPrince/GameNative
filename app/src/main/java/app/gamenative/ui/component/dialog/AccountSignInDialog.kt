@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.gamenative.PrefManager
+import app.gamenative.account.AccountOverride
 import app.gamenative.R
 import app.gamenative.api.AccountApi
 import app.gamenative.api.ApiResult
@@ -130,7 +131,7 @@ fun AccountSignInDialog(
     hero: (@Composable () -> Unit)? = null,
     benefits: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    if (!visible) return
+    if (!visible || !AccountOverride.showAccountUi()) return
 
     val context = LocalContext.current
     val currentOnSignedIn by rememberUpdatedState(onSignedIn)

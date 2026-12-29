@@ -61,6 +61,7 @@ import app.gamenative.NetworkMonitor
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
+import app.gamenative.account.AccountOverride
 import app.gamenative.data.GameSource
 import app.gamenative.enums.AppTheme
 import app.gamenative.enums.LoginResult
@@ -1933,7 +1934,11 @@ fun PluviaMain(
                     return@submit
                 }
                 if (!PrefManager.gameNativeSignedIn.value) {
-                    debugAccountPrompt = SUPPORT_PROMPT_SIGN_IN
+                    if (AccountOverride.showAccountUi()) {
+                        debugAccountPrompt = SUPPORT_PROMPT_SIGN_IN
+                    } else {
+                        SnackbarManager.show(context.getString(R.string.support_ai_unavailable))
+                    }
                     return@submit
                 }
                 debugReportState = current.copy(visible = true, phase = DebugReportDialogState.PHASE_SENDING)

@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.gamenative.R
+import app.gamenative.account.AccountOverride
 import app.gamenative.billing.Membership
 import app.gamenative.ui.component.BenefitRow
 import app.gamenative.ui.component.HeroBadge
@@ -419,7 +420,7 @@ fun DebugReportDialog(
                                     focusSendAfterPadKeyboard = null
                                 }
 
-                                if (!usesApp && !hasDiscordToken) {
+                                if (!usesApp && !hasDiscordToken && AccountOverride.showAccountUi()) {
                                     Text(
                                         text = stringResource(R.string.debug_report_connect_hint),
                                         style = MaterialTheme.typography.bodySmall,
@@ -467,7 +468,7 @@ fun DebugReportDialog(
                                     Text(stringResource(R.string.debug_report_share_instead), style = MaterialTheme.typography.labelMedium, maxLines = 1)
                                 }
                             }
-                            if (appChatEnabled) {
+                            if (appChatEnabled && AccountOverride.showAccountUi()) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.End,

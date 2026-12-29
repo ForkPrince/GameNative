@@ -74,6 +74,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.gamenative.PrefManager
 import app.gamenative.R
+import app.gamenative.account.AccountOverride
 import app.gamenative.api.AccountApi
 import app.gamenative.api.SupportApi
 import app.gamenative.ui.component.OutcomePill
@@ -384,12 +385,14 @@ private fun SupportSignedOut(onBack: () -> Unit, signInFocus: FocusRequester, ba
         title = stringResource(R.string.support_signed_out_title),
         body = stringResource(R.string.support_signed_out_body),
     ) {
-        FocusableButton(
-            text = stringResource(R.string.gamenative_account_sign_in),
-            onClick = { showSignIn = true },
-            modifier = Modifier.focusRequester(signInFocus),
-        )
-        Spacer(modifier = Modifier.height(12.dp))
+        if (AccountOverride.showAccountUi()) {
+            FocusableButton(
+                text = stringResource(R.string.gamenative_account_sign_in),
+                onClick = { showSignIn = true },
+                modifier = Modifier.focusRequester(signInFocus),
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
         val discordInteraction = remember { MutableInteractionSource() }
         TextButton(
             onClick = { uriHandler.openUri("https://discord.gg/2hKv4VfZfE") },

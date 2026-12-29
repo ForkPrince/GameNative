@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.gamenative.account.AccountOverride
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.api.ApiResult
@@ -80,7 +81,7 @@ fun DiscordLinkDialog(
     onOpenHere: suspend () -> Boolean,
     onDismiss: () -> Unit,
 ) {
-    if (!visible) return
+    if (!visible || !AccountOverride.showAccountUi()) return
 
     val scope = rememberCoroutineScope()
     val tokenPresent by PrefManager.discordRelayTokenPresent

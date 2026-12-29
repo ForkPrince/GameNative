@@ -60,6 +60,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.gamenative.PrefManager
+import app.gamenative.account.AccountOverride
 import app.gamenative.R
 import app.gamenative.enums.AppTheme
 import app.gamenative.ui.component.FocusOnOpen
@@ -164,12 +165,14 @@ private fun SettingsScreenContent(
                     SettingsGroupEmulation()
                 }
 
-                SettingsSection(
-                    title = stringResource(R.string.gamenative_account_title),
-                    icon = Icons.Default.AccountCircle,
-                    iconTint = PluviaTheme.colors.accentPurple,
-                ) {
-                    SettingsGroupGameNativeAccount()
+                if (AccountOverride.showAccountUi()) {
+                    SettingsSection(
+                        title = stringResource(R.string.gamenative_account_title),
+                        icon = Icons.Default.AccountCircle,
+                        iconTint = PluviaTheme.colors.accentPurple,
+                    ) {
+                        SettingsGroupGameNativeAccount()
+                    }
                 }
 
                 // Game launcher accounts section

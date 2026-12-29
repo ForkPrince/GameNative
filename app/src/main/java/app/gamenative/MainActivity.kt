@@ -38,6 +38,7 @@ import coil.intercept.Interceptor
 import coil.request.CachePolicy
 import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
+import app.gamenative.account.AccountOverride
 import app.gamenative.billing.Membership
 import app.gamenative.events.AndroidEvent
 import app.gamenative.mods.NexusAuthManager
@@ -374,6 +375,7 @@ class MainActivity : ComponentActivity() {
             val state = intent.data?.getQueryParameter("state").orEmpty()
             // Do not retain the token-bearing link as the Activity's launch intent.
             setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN))
+            if (AccountOverride.REMOVED) return
             val expectedNonce = PrefManager.discordOauthNonce
             if (token.isNotEmpty() && expectedNonce.isNotEmpty() && state == expectedNonce) {
                 PrefManager.discordOauthNonce = ""

@@ -105,6 +105,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.gamenative.account.AccountOverride
 import app.gamenative.ui.component.FocusOnOpen
 import app.gamenative.ui.component.PluviaSwitch
 import app.gamenative.PrefManager
@@ -294,7 +295,9 @@ fun ThemeManagerDialog(
     }
 
     fun requireSignIn(action: () -> Unit) {
-        if (signedIn) {
+        if (!AccountOverride.showAccountUi()) {
+            scope.launch { snackbarHostState.showSnackbar(ctx.getString(R.string.themes_sign_in_message)) }
+        } else if (signedIn) {
             action()
         } else {
             afterSignIn = action

@@ -3,6 +3,7 @@ package app.gamenative.api
 import android.util.Base64
 import androidx.compose.runtime.mutableStateOf
 import app.gamenative.PrefManager
+import app.gamenative.account.AccountOverride
 import app.gamenative.billing.MembershipAnalytics
 import app.gamenative.billing.PlayBilling
 import app.gamenative.optimize.OptimizeController
@@ -115,6 +116,10 @@ object AccountApi {
     }
 
     private fun loadTokensLocked(): Tokens? {
+        if (AccountOverride.REMOVED) {
+            tokenState = TokenState.SignedOut
+            return null
+        }
         when (val state = tokenState) {
             is TokenState.Present -> return state.tokens
             TokenState.SignedOut -> return null
@@ -190,6 +195,7 @@ object AccountApi {
         )
 
     suspend fun createGuestCheckout(tier: String): ApiResult<GuestCheckout> = withContext(Dispatchers.IO) {
+        if (AccountOverride.REMOVED) return@withContext ApiResult.HttpError(401, "not_signed_in")
         try {
             val request = Request.Builder()
                 .url(url("/api/billing/checkout/guest"))
@@ -211,6 +217,7 @@ object AccountApi {
     }
 
     suspend fun startDeviceSignIn(): ApiResult<DeviceStart> = withContext(Dispatchers.IO) {
+        if (AccountOverride.REMOVED) return@withContext ApiResult.HttpError(401, "not_signed_in")
         try {
             val request = Request.Builder()
                 .url(url("/api/auth/device/start"))
@@ -231,6 +238,7 @@ object AccountApi {
     }
 
     suspend fun pollDeviceSignIn(deviceCode: String): PollResult = withContext(Dispatchers.IO) {
+        if (AccountOverride.REMOVED) return@withContext PollResult.Failure(401, "not_signed_in")
         try {
             val request = Request.Builder()
                 .url(url("/api/auth/device/poll"))
