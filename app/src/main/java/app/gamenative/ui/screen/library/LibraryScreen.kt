@@ -770,17 +770,14 @@ private fun LibraryScreenContent(
     }
 
 
-    // Padding for the library *list* view (tab bar, grid, search bar) so content
-    // never draws behind the display cutout. The window now opts in to
-    // LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES via Theme.Pluvia, so:
-    //   * Status bar visible (portrait):   statusBars insets already cover the top notch.
-    //   * Status bar hidden (portrait):    statusBars insets are 0; displayCutout supplies
-    //                                       the notch height so content isn't behind the notch.
-    //   * Landscape (cutout on a side):    statusBars is top-only; displayCutout supplies
-    //                                       the side inset so the tab bar isn't clipped.
-    //   * Navigation buttons on a side:    navigationBars supplies the side inset so the
-    //                                       menu button isn't under the system buttons.
-    // Bottom is intentionally excluded so scroll content can reach the bottom edge.
+    // Padding for the library *list* view (tab bar, grid, search bar). The window
+    // opts in to LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES via Theme.Pluvia. A side
+    // cutout in landscape is included in the layout width, so content scales across
+    // the full display instead of leaving the notch strip as dead space; only a top
+    // cutout is inset, so portrait content stays below the notch when the status
+    // bar is hidden. Navigation buttons on a side still supply their side inset so
+    // content isn't under the system buttons. Bottom is intentionally excluded so
+    // scroll content can reach the bottom edge.
     //
     // The detail (game) page deliberately does NOT use this — the hero image is meant
     // to bleed through the cutout, so AppScreenContent insets only the elements that
@@ -788,9 +785,12 @@ private fun LibraryScreenContent(
     val safePaddingModifier = if (selectedLibraryItem == null) {
         Modifier.windowInsetsPadding(
             WindowInsets.statusBars
-                .union(WindowInsets.displayCutout)
                 .union(WindowInsets.navigationBars)
-                .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                .union(
+                    WindowInsets.displayCutout
+                        .only(WindowInsetsSides.Top),
+                ),
         )
     } else {
         Modifier
