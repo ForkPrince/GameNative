@@ -789,15 +789,17 @@ fun SystemMenu(
                             },
                         )
 
-                        SystemMenuItem(
-                            text = stringResource(R.string.support_title),
-                            icon = Icons.Default.SupportAgent,
-                            onClick = {
-                                onNavigateRoute(PluviaScreen.Support.route)
-                                onDismiss()
-                            },
-                            badge = SupportReplyWatcher.unread.value.isNotEmpty(),
-                        )
+                        if (!PrefManager.hideAiFeatures) {
+                            SystemMenuItem(
+                                text = stringResource(R.string.support_title),
+                                icon = Icons.Default.SupportAgent,
+                                onClick = {
+                                    onNavigateRoute(PluviaScreen.Support.route)
+                                    onDismiss()
+                                },
+                                badge = SupportReplyWatcher.unread.value.isNotEmpty(),
+                            )
+                        }
 
                         SystemMenuItem(
                             text = stringResource(R.string.app_downloads),
