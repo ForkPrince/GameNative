@@ -487,6 +487,18 @@ fun SettingsGroupInterface(
             },
         )
 
+        var disableGameRunPopup by rememberSaveable { mutableStateOf(PrefManager.disableGameRunPopup) }
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            title = { Text(text = stringResource(R.string.settings_interface_disable_game_run_popup_title)) },
+            subtitle = { Text(text = stringResource(R.string.settings_interface_disable_game_run_popup_subtitle)) },
+            state = disableGameRunPopup,
+            onCheckedChange = {
+                disableGameRunPopup = it
+                PrefManager.disableGameRunPopup = it
+            },
+        )
+
         var bootScreenAds by rememberSaveable { mutableStateOf(PrefManager.bootScreenAdsEnabled) }
         SettingsSwitch(
             colors = settingsTileColorsAlt(),

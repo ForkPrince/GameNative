@@ -1728,6 +1728,13 @@ object PrefManager {
             setPref(HIDE_AI_FEATURES, value)
         }
 
+    private val DISABLE_GAME_RUN_POPUP = booleanPreferencesKey("disable_game_run_popup")
+    var disableGameRunPopup: Boolean
+        get() = getPref(DISABLE_GAME_RUN_POPUP, true)
+        set(value) {
+            setPref(DISABLE_GAME_RUN_POPUP, value)
+        }
+
     // Show game recommendations in library
     private val SHOW_RECOMMENDATIONS = booleanPreferencesKey("show_recommendations")
     var showRecommendations: Boolean

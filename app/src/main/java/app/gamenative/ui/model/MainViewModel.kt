@@ -877,8 +877,10 @@ class MainViewModel @Inject constructor(
                         if (!shown) {
                             container.putExtra("discord_support_prompt_shown", "true")
                             container.saveData()
-                            feedbackRequested = true
-                            _uiEvent.send(MainUiEvent.ShowGameFeedbackDialog(appId))
+                            if (!PrefManager.disableGameRunPopup) {
+                                feedbackRequested = true
+                                _uiEvent.send(MainUiEvent.ShowGameFeedbackDialog(appId))
+                            }
                         }
 
                         // Only show feedback if container config was changed before this game run
@@ -887,8 +889,10 @@ class MainViewModel @Inject constructor(
                             container.putExtra("config_changed", "false")
                             container.saveData()
                             // Show the feedback dialog
-                            feedbackRequested = true
-                            _uiEvent.send(MainUiEvent.ShowGameFeedbackDialog(appId))
+                            if (!PrefManager.disableGameRunPopup) {
+                                feedbackRequested = true
+                                _uiEvent.send(MainUiEvent.ShowGameFeedbackDialog(appId))
+                            }
                         }
                     } else {
                         Timber.d("Custom game detected, not showing feedback")
